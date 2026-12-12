@@ -6,12 +6,12 @@ Authors@R:
            role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0003-3070-6066"))
 Language: en-US
-Description: Provides diagnostic tools for understanding and debugging data frame
-    joins. Analyzes key columns before joining to detect duplicates, mismatches,
-    encoding issues, and other common problems. Explains unexpected row count
-    changes and provides safe join wrappers with cardinality enforcement. Concepts
-    and diagnostics build on tidy data principles as described in 'Wickham' (2014)
-    <doi:10.18637/jss.v059.i10>.
+Description: Provides diagnostic tools for understanding and debugging data
+    frame joins. Analyzes key columns before joining to detect duplicates,
+    mismatches, encoding issues, and other common problems. Explains unexpected
+    row count changes and provides safe join wrappers with cardinality
+    enforcement. Concepts and diagnostics build on tidy data principles as
+    described in Wickham (2014) <doi:10.18637/jss.v059.i10>.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
