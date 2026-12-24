@@ -335,7 +335,7 @@ join_spy <- function(x, y, by, sample = NULL, ..., na_matches = c("na", "never")
   }
 
   # Phase 2: Multi-column key analysis
-  multicolumn <- .analyze_multicolumn_keys(x, y, x_by, y_by)
+  multicolumn <- .analyze_multicolumn_keys(x, y, x_by, y_by, rule)
 
   # Predict row counts
   expected_rows <- .predict_rows(key_counts)

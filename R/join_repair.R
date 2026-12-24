@@ -71,10 +71,10 @@ join_repair <- function(x, y = NULL, by,
       return(list(col = col, n_changes = 0L, change_types = character(0)))
     }
 
-    # Strings that are invalid in their encoding cannot be pattern-matched
-    # and are left as they are
+    # Strings without a valid encoding cannot be pattern-matched and are left
+    # as they are
     full <- col
-    valid <- validEnc(full)
+    valid <- .is_readable(full)
     col <- full[valid]
     change_types <- character(0)
     n_changes <- 0L

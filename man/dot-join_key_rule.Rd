@@ -21,7 +21,9 @@ Translates the arguments forwarded to the join function into the rule the
 diagnostics use, so that the report describes the join that is performed.
 'dplyr' takes \code{na_matches}. \code{merge()} takes \code{incomparables}, a set of values
 that never match; 'data.table' removes rows holding such values from both
-tables. \code{merge()} on several columns compares the pasted character form of
-the key values.
+tables. For \code{merge()}, \code{incomparables = FALSE} means that all values can be
+matched, see \code{\link[=match]{match()}}. The values compared are given by \code{\link[=.as_pasted]{.as_pasted()}} for
+\code{merge()} on several columns, \code{\link[=.as_common_type]{.as_common_type()}} for 'dplyr' and
+\code{\link[=.as_stored]{.as_stored()}} for 'data.table'.
 }
 \keyword{internal}

@@ -2,18 +2,29 @@
 # String Diagnostic Utilities
 # =============================================================================
 
+#' Flag Strings That Can Be Read as Text
+#'
+#' Pattern matching, case conversion and character counting fail on, or alter,
+#' strings whose bytes are not valid in their declared encoding and strings
+#' marked as `"bytes"`, which have no encoding.
+#'
+#' @param x A character vector.
+#' @return Logical vector, `TRUE` for readable strings and for `NA`.
+#' @keywords internal
+.is_readable <- function(x) {
+  validEnc(x) & Encoding(x) != "bytes"
+}
+
 #' Blank Out Strings That Are Invalid in Their Encoding
 #'
-#' Pattern matching, case conversion and character counting fail on strings
-#' whose bytes are not valid in their declared encoding. The string checks run
-#' on the remaining values; invalid ones are reported by
-#' [.detect_encoding_issues()].
+#' The string checks run on the readable values, see [.is_readable()]; the
+#' others are reported by [.detect_encoding_issues()].
 #'
 #' @param x A character vector.
 #' @return `x` with invalid strings replaced by `NA`.
 #' @keywords internal
 .valid_strings <- function(x) {
-  x[!validEnc(x)] <- NA_character_
+  x[!.is_readable(x)] <- NA_character_
   x
 }
 
@@ -134,7 +145,7 @@
   encodings <- Encoding(x)
   mixed <- length(unique(encodings[encodings != "unknown"])) > 1
 
-  invalid_idx <- which(!validEnc(x))
+  invalid_idx <- which(!.is_readable(x))
   x <- .valid_strings(x)
 
   # Check for invisible Unicode characters (zero-width spaces, etc.)
@@ -553,9 +564,11 @@
 #' @param y Data frame (right table).
 #' @param x_by Column names in x.
 #' @param y_by Column names in y.
+#' @param rule Matching rule, see [.key_rule()]. Values that cannot match are
+#'   left out of the counts.
 #' @return A list with per-column match analysis.
 #' @keywords internal
-.analyze_multicolumn_keys <- function(x, y, x_by, y_by) {
+.analyze_multicolumn_keys <- function(x, y, x_by, y_by, rule = .key_rule()) {
   if (length(x_by) < 2) {
     return(list(is_multicolumn = FALSE, column_analysis = list()))
   }
@@ -566,22 +579,20 @@
     x_col <- x_by[i]
     y_col <- y_by[i]
 
-    x_vals <- unique(x[[x_col]][!is.na(x[[x_col]])])
-    y_vals <- unique(y[[y_col]][!is.na(y[[y_col]])])
-
-    matched <- length(intersect(x_vals, y_vals))
-    x_only <- length(setdiff(x_vals, y_vals))
-    y_only <- length(setdiff(y_vals, x_vals))
+    counts <- .key_counts(x, y, x_col, y_col, rule)
+    in_x <- counts$x > 0
+    in_y <- counts$y > 0
+    matched <- sum(in_x & in_y)
 
     column_analysis[[x_col]] <- list(
       x_column = x_col,
       y_column = y_col,
-      x_unique = length(x_vals),
-      y_unique = length(y_vals),
+      x_unique = sum(in_x),
+      y_unique = sum(in_y),
       matched = matched,
-      x_only = x_only,
-      y_only = y_only,
-      match_rate = if (length(x_vals) > 0) matched / length(x_vals) else NA_real_
+      x_only = sum(in_x & !in_y),
+      y_only = sum(in_y & !in_x),
+      match_rate = if (any(in_x)) matched / sum(in_x) else NA_real_
     )
   }
 

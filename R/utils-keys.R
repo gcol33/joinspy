@@ -76,15 +76,16 @@
 #' @return A list with elements `na_matches`, `unmatchable` (`NULL`, or a
 #'   function flagging the values of a key column that never match), `drop`
 #'   (whether rows with unmatchable keys are removed from the result instead
-#'   of being kept as unmatched rows) and `as_text` (whether key values are
-#'   compared through their character form).
+#'   of being kept as unmatched rows) and `comparable` (`NULL`, or a function
+#'   of the left and right key column returning a list `x`, `y` with the values
+#'   the join compares).
 #' @keywords internal
 .key_rule <- function(na_matches = "na") {
   list(
     na_matches = na_matches,
     unmatchable = if (na_matches == "never") is.na else NULL,
     drop = FALSE,
-    as_text = FALSE
+    comparable = NULL
   )
 }
 
@@ -94,8 +95,10 @@
 #' diagnostics use, so that the report describes the join that is performed.
 #' 'dplyr' takes `na_matches`. `merge()` takes `incomparables`, a set of values
 #' that never match; 'data.table' removes rows holding such values from both
-#' tables. `merge()` on several columns compares the pasted character form of
-#' the key values.
+#' tables. For `merge()`, `incomparables = FALSE` means that all values can be
+#' matched, see [match()]. The values compared are given by [.as_pasted()] for
+#' `merge()` on several columns, [.as_common_type()] for 'dplyr' and
+#' [.as_stored()] for 'data.table'.
 #'
 #' @param backend Resolved backend: `"base"`, `"dplyr"` or `"data.table"`.
 #' @param by Join columns.
@@ -105,18 +108,97 @@
 .join_key_rule <- function(backend, by, args = list()) {
   if (backend == "dplyr") {
     never <- identical(args$na_matches, "never")
-    return(.key_rule(if (never) "never" else "na"))
+    rule <- .key_rule(if (never) "never" else "na")
+    rule$comparable <- .as_common_type
+    return(rule)
   }
 
   rule <- .key_rule()
-  rule$as_text <- backend == "base" && length(by) > 1L
+  if (backend == "data.table") {
+    rule$comparable <- .as_stored
+  } else if (length(by) > 1L) {
+    rule$comparable <- .as_pasted
+  }
   incomparables <- args$incomparables
+  if (backend == "base" && identical(incomparables, FALSE)) {
+    incomparables <- NULL
+  }
   if (!is.null(incomparables)) {
     rule$unmatchable <- function(v) v %in% incomparables
     rule$drop <- backend == "data.table"
     if (anyNA(incomparables)) rule$na_matches <- "never"
   }
   rule
+}
+
+#' Key values as `merge()` compares them on several columns
+#'
+#' `merge()` binds the key columns of both tables with [rbind()], which gives
+#' them one class and time zone, and pastes the result.
+#'
+#' @param xv Key column from the left table.
+#' @param yv Key column from the right table.
+#' @return A list with the values to compare, `x` and `y`.
+#' @keywords internal
+.as_pasted <- function(xv, yv) {
+  .split_sides(paste(rbind(data.frame(v = xv), data.frame(v = yv))$v), length(xv))
+}
+
+#' Key values as 'dplyr' compares them
+#'
+#' Columns of different classes are cast to their common type, for example a
+#' date to a date-time or durations to one unit. Columns without a common type
+#' are left as they are; the join itself raises the error.
+#'
+#' @inheritParams .as_pasted
+#' @inherit .as_pasted return
+#' @keywords internal
+.as_common_type <- function(xv, yv) {
+  if (!identical(attributes(xv), attributes(yv))) {
+    both <- tryCatch(
+      dplyr::bind_rows(data.frame(v = xv), data.frame(v = yv))$v,
+      error = function(e) NULL
+    )
+    if (!is.null(both)) {
+      sides <- .split_sides(both, length(xv))
+      xv <- sides$x
+      yv <- sides$y
+    }
+  }
+  .as_stored(xv, yv)
+}
+
+#' Key values as the numbers they are stored as
+#'
+#' [match()] compares dates and durations through their printed form, which
+#' equates two dates that differ by a fraction of a day. 'dplyr' and
+#' 'data.table' compare the stored numbers. An `integer64` column keeps its
+#' class, since its stored doubles are not the numbers they represent.
+#'
+#' @inheritParams .as_pasted
+#' @inherit .as_pasted return
+#' @keywords internal
+.as_stored <- function(xv, yv) {
+  stored <- function(v) {
+    if (is.object(v) && typeof(v) %in% c("integer", "double") &&
+        !inherits(v, "integer64")) {
+      as.vector(unclass(v))
+    } else {
+      v
+    }
+  }
+  list(x = stored(xv), y = stored(yv))
+}
+
+#' Split a vector holding the left rows followed by the right rows
+#'
+#' @param both Combined vector.
+#' @param n_x Number of values from the left table.
+#' @return A list with elements `x` and `y`.
+#' @keywords internal
+.split_sides <- function(both, n_x) {
+  is_x <- seq_along(both) <= n_x
+  list(x = both[is_x], y = both[!is_x])
 }
 
 #' Extract key columns as plain vectors
@@ -156,16 +238,15 @@
 #'
 #' @param xv Key column from the left table.
 #' @param yv Key column from the right table.
-#' @param as_text Compare the character form of the values, taken after
-#'   coercing both columns to a common type, with `NA` as the string `"NA"`.
+#' @param comparable `NULL`, or a function that turns the two columns into the
+#'   values to compare, see [.key_rule()].
 #' @return A list with integer vectors `x` and `y`: equal values share an id.
 #' @keywords internal
-.joint_ids <- function(xv, yv, as_text = FALSE) {
-  if (as_text) {
-    both <- as.character(c(xv, yv))
-    both[is.na(both)] <- "NA"
-    xv <- both[seq_along(xv)]
-    yv <- both[length(xv) + seq_along(yv)]
+.joint_ids <- function(xv, yv, comparable = NULL) {
+  if (!is.null(comparable)) {
+    values <- comparable(xv, yv)
+    xv <- values$x
+    yv <- values$y
   }
   x_values <- unique(xv)
   xi <- match(xv, x_values)
@@ -200,7 +281,7 @@
     .key_columns(y, y_by)
   }
 
-  ids <- Map(.joint_ids, x_cols, y_cols, as_text = rule$as_text)
+  ids <- Map(.joint_ids, x_cols, y_cols, MoreArgs = list(comparable = rule$comparable))
   if (length(ids) > 1L) {
     combine <- function(side) {
       do.call(paste, c(lapply(ids, `[[`, side), sep = " "))

@@ -4,7 +4,7 @@
 \alias{.analyze_multicolumn_keys}
 \title{Analyze Multi-Column Key Breakdown}
 \usage{
-.analyze_multicolumn_keys(x, y, x_by, y_by)
+.analyze_multicolumn_keys(x, y, x_by, y_by, rule = .key_rule())
 }
 \arguments{
 \item{x}{Data frame (left table).}
@@ -14,6 +14,9 @@
 \item{x_by}{Column names in x.}
 
 \item{y_by}{Column names in y.}
+
+\item{rule}{Matching rule, see \code{\link[=.key_rule]{.key_rule()}}. Values that cannot match are
+left out of the counts.}
 }
 \value{
 A list with per-column match analysis.

@@ -437,3 +437,62 @@ test_that("integer vs double precision is checked on whichever side is double", 
   prec <- Filter(function(i) i$type == "precision", report$issues)
   expect_length(prec, 1)
 })
+
+test_that("key columns of different date and duration classes follow the join", {
+  utc <- as.POSIXct("2024-10-27 00:30:00", tz = "UTC") + c(0, 3600)
+  vienna <- utc
+  attr(vienna, "tzone") <- "Europe/Vienna"
+  x <- data.frame(k = utc, g = 1)
+  y <- data.frame(k = vienna, g = 1, w = 1:2)
+  expect_prediction_matches_backends(x, y, "k")
+  expect_prediction_matches_backends(x, y, c("k", "g"))
+
+  day <- data.frame(k = as.Date("2024-01-01"))
+  midnight <- data.frame(k = as.POSIXct("2024-01-01", tz = "UTC"), w = 1)
+  expect_prediction_matches_backends(day, midnight, "k")
+
+  minutes <- data.frame(k = as.difftime(c(60, 120), units = "mins"))
+  hours <- data.frame(k = as.difftime(1:2, units = "hours"), w = 1:2)
+  expect_prediction_matches_backends(minutes, hours, "k")
+
+  morning <- data.frame(k = as.Date(19000.25))
+  evening <- data.frame(k = as.Date(19000.75), w = 1)
+  expect_prediction_matches_backends(morning, evening, "k")
+})
+
+test_that("incomparables = FALSE lets every value match in merge()", {
+  x <- data.frame(k = c(0, 1, 2), v = 1:3)
+  y <- data.frame(k = c(0, 1, 1), w = 1:3)
+  for (type in join_types) {
+    res <- joinspy:::.join_spy_impl(x, y, "k", type, verbose = FALSE,
+                                    backend = "base", incomparables = FALSE)
+    expect_equal(attr(res, "join_report")$expected_rows[[type]], nrow(res), info = type)
+  }
+})
+
+test_that("the per-column breakdown treats NA keys as the join does", {
+  x <- data.frame(a = c("p", "q"), b = c(NA, NA))
+  by <- c("a", "b")
+  b <- join_spy(x, x, by)$multicolumn_analysis$column_analysis$b
+  expect_equal(b$matched, 1)
+  expect_equal(b$match_rate, 1)
+  never <- join_spy(x, x, by, na_matches = "never")$multicolumn_analysis$column_analysis$b
+  expect_equal(never$x_unique, 0)
+  expect_true(is.na(never$match_rate))
+})
+
+test_that("strings marked as bytes are reported and left alone by the repair", {
+  raw_key <- "a\xff"
+  Encoding(raw_key) <- "bytes"
+  x <- data.frame(id = c(raw_key, "b "), stringsAsFactors = FALSE)
+  y <- data.frame(id = c("a", "b"), w = 1:2, stringsAsFactors = FALSE)
+
+  report <- join_spy(x, y, by = "id")
+  types <- vapply(report$issues, function(i) i$type, character(1))
+  expect_true(all(c("invalid_encoding", "whitespace") %in% types))
+
+  repaired <- suppressMessages(join_repair(x, by = "id"))
+  expect_identical(Encoding(repaired$id[1]), "bytes")
+  expect_identical(charToRaw(repaired$id[1]), charToRaw(raw_key))
+  expect_equal(repaired$id[2], "b")
+})

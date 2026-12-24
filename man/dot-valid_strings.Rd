@@ -13,9 +13,7 @@
 \code{x} with invalid strings replaced by \code{NA}.
 }
 \description{
-Pattern matching, case conversion and character counting fail on strings
-whose bytes are not valid in their declared encoding. The string checks run
-on the remaining values; invalid ones are reported by
-\code{\link[=.detect_encoding_issues]{.detect_encoding_issues()}}.
+The string checks run on the readable values, see \code{\link[=.is_readable]{.is_readable()}}; the
+others are reported by \code{\link[=.detect_encoding_issues]{.detect_encoding_issues()}}.
 }
 \keyword{internal}

@@ -15,8 +15,9 @@ column unmatchable, as \code{na_matches = "never"} does in 'dplyr'.}
 A list with elements \code{na_matches}, \code{unmatchable} (\code{NULL}, or a
 function flagging the values of a key column that never match), \code{drop}
 (whether rows with unmatchable keys are removed from the result instead
-of being kept as unmatched rows) and \code{as_text} (whether key values are
-compared through their character form).
+of being kept as unmatched rows) and \code{comparable} (\code{NULL}, or a function
+of the left and right key column returning a list \code{x}, \code{y} with the values
+the join compares).
 }
 \description{
 By default every value matches its equal in the other table, \code{NA} included:

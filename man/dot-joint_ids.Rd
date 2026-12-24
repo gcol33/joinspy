@@ -4,15 +4,15 @@
 \alias{.joint_ids}
 \title{Number the distinct values of one key column across two tables}
 \usage{
-.joint_ids(xv, yv, as_text = FALSE)
+.joint_ids(xv, yv, comparable = NULL)
 }
 \arguments{
 \item{xv}{Key column from the left table.}
 
 \item{yv}{Key column from the right table.}
 
-\item{as_text}{Compare the character form of the values, taken after
-coercing both columns to a common type, with \code{NA} as the string \code{"NA"}.}
+\item{comparable}{\code{NULL}, or a function that turns the two columns into the
+values to compare, see \code{\link[=.key_rule]{.key_rule()}}.}
 }
 \value{
 A list with integer vectors \code{x} and \code{y}: equal values share an id.
