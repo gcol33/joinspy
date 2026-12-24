@@ -44,14 +44,11 @@ print.JoinReport <- function(x, ...) {
   }
 
   # Key columns
-  by_display <- if (is.null(names(x$by))) {
-    paste(x$by, collapse = ", ")
-  } else {
-    paste(
-      paste0(names(x$by), " = ", x$by),
-      collapse = ", "
-    )
-  }
+  by_cols <- .resolve_by(x$by)
+  by_display <- paste(
+    ifelse(by_cols$x == by_cols$y, by_cols$x, paste0(by_cols$x, " = ", by_cols$y)),
+    collapse = ", "
+  )
   cli_text("Join columns: {.field {by_display}}")
   cat("\n")
 

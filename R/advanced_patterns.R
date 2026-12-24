@@ -56,9 +56,10 @@ check_cartesian <- function(x, y, by, threshold = 10) {
   }
 
   # Calculate per-key expansion
-  expansions <- vapply(matched_keys, function(k) {
-    as.numeric(x_counts[k]) * as.numeric(y_counts[k])
-  }, numeric(1))
+  matched_x <- .lookup_counts(x_counts, matched_keys)
+  matched_y <- .lookup_counts(y_counts, matched_keys)
+  expansions <- as.numeric(matched_x) * as.numeric(matched_y)
+  names(expansions) <- matched_keys
 
   # Total expected rows from inner join
   total_inner <- sum(expansions)
@@ -69,8 +70,8 @@ check_cartesian <- function(x, y, by, threshold = 10) {
   worst_idx <- order(expansions, decreasing = TRUE)[seq_len(min(5, length(expansions)))]
   worst_keys <- data.frame(
     key = matched_keys[worst_idx],
-    x_count = as.integer(x_counts[matched_keys[worst_idx]]),
-    y_count = as.integer(y_counts[matched_keys[worst_idx]]),
+    x_count = matched_x[worst_idx],
+    y_count = matched_y[worst_idx],
     product = expansions[worst_idx],
     stringsAsFactors = FALSE
   )
@@ -231,6 +232,8 @@ detect_cardinality <- function(x, y, by) {
   resolved <- .resolve_by(by)
   x_by <- resolved$x
   y_by <- resolved$y
+  .check_cols(x, x_by, "x")
+  .check_cols(y, y_by, "y")
 
   x_summary <- .summarize_keys(x, x_by)
   y_summary <- .summarize_keys(y, y_by)

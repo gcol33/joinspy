@@ -8,7 +8,8 @@
 }
 \arguments{
 \item{by}{Character vector of join columns, optionally named for joins where
-column names differ (e.g., \code{c(id = "customer_id")}).}
+column names differ (e.g., \code{c(id = "customer_id")}). An unnamed element of
+a partially named vector uses the same column name on both sides.}
 }
 \value{
 A list with elements \code{x} (left columns) and \code{y} (right columns).

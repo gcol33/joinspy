@@ -178,12 +178,12 @@ key_duplicates <- function(data, by, keep = c("all", "first", "last")) {
   }
 
   # Find rows with duplicate keys
-  is_dup <- keys %in% dup_keys
+  is_dup <- as.character(keys) %in% dup_keys
   dup_data <- data[is_dup, , drop = FALSE]
   dup_keys_vec <- keys[is_dup]
 
   # Add count column
-  dup_data$.n_duplicates <- as.integer(key_counts[dup_keys_vec])
+  dup_data$.n_duplicates <- .lookup_counts(key_counts, dup_keys_vec)
 
   # Handle keep argument
   if (keep == "all") {

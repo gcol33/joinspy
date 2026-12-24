@@ -5,15 +5,31 @@
 #' Resolve a possibly-named `by` into left and right column names
 #'
 #' @param by Character vector of join columns, optionally named for joins where
-#'   column names differ (e.g., `c(id = "customer_id")`).
+#'   column names differ (e.g., `c(id = "customer_id")`). An unnamed element of
+#'   a partially named vector uses the same column name on both sides.
 #' @return A list with elements `x` (left columns) and `y` (right columns).
 #' @keywords internal
 .resolve_by <- function(by) {
-  if (is.null(names(by))) {
-    list(x = by, y = by)
-  } else {
-    list(x = names(by), y = unname(by))
+  nms <- names(by)
+  if (is.null(nms)) {
+    return(list(x = by, y = by))
   }
+  y <- unname(by)
+  named <- !is.na(nms) & nzchar(nms)
+  list(x = ifelse(named, nms, y), y = y)
+}
+
+#' Look up per-key counts in a table of key frequencies
+#'
+#' Matches on the key's character form, so numeric, factor and empty-string
+#' keys resolve to the entry carrying their label.
+#'
+#' @param counts A one-dimensional `table` of key frequencies.
+#' @param keys Keys to look up.
+#' @return Integer vector of counts, `NA` for keys absent from `counts`.
+#' @keywords internal
+.lookup_counts <- function(counts, keys) {
+  as.integer(counts)[match(as.character(keys), names(counts))]
 }
 
 #' Validate that an object is a data frame

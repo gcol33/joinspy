@@ -225,9 +225,10 @@
 
 
   # Inner join: sum of products of counts for matching keys
-  inner <- sum(vapply(matched_keys, function(k) {
-    as.numeric(x_counts[k]) * as.numeric(y_counts[k])
-  }, numeric(1)))
+  inner <- sum(
+    as.numeric(.lookup_counts(x_counts, matched_keys)) *
+      as.numeric(.lookup_counts(y_counts, matched_keys))
+  )
 
   # Left join: inner + unmatched left rows
   x_unmatched <- sum(is.na(x_keys)) + sum(x_counts[!names(x_counts) %in% matched_keys])
