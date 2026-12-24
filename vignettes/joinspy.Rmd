@@ -253,7 +253,7 @@ The `.n_duplicates` column maps directly to the row multiplication factor in a j
 key_duplicates(transactions, by = "store_id", keep = "first")
 ```
 
-`key_duplicates()` also takes composite keys (`by = c("store_id", "day")`), in which case a row counts as a duplicate only when all key columns repeat together. A row whose key contains an NA in any component is treated as having an NA key, matching how joins treat missing key components.
+`key_duplicates()` also takes composite keys (`by = c("store_id", "day")`), in which case a row counts as a duplicate only when all key columns repeat together. A missing value counts as a key value like any other, as it does in a join: two rows with an NA key are duplicates of each other.
 
 What to do about duplicates depends on what they mean. When the duplicates are legitimate detail rows (multiple transactions per store), we either aggregate to the key level before joining or keep the detail and declare the relationship with `join_strict(..., expect = "n:1")` so the expansion is explicit. When the duplicates are accidental (a double-loaded file, a botched append), deduplicate first; `keep = "first"` gives a quick way to pick a representative row, though deciding which row to trust is a data question, and the answer belongs in the script rather than in a silent default.
 
@@ -417,7 +417,7 @@ report$expected_rows
 
 A left join here retains all five order rows (with `NA` for the unmatched `"P4"`), while an inner join drops it.
 
-For each join type, the calculation counts overlapping keys and multiplies by the number of duplicates on each side. A key appearing twice in `x` and three times in `y` contributes 2 * 3 = 6 rows to an inner join. The other join types build on that base: the left prediction adds the unmatched left rows, the right prediction adds the unmatched right rows, and the full prediction adds both. The calculation is exact when all keys are non-NA and no string issues remain. NA keys deserve caution: R's `merge()` and dplyr both skip NAs by default, so the predicted count may overestimate. The report warns when NAs are present.
+For each join type, the calculation counts overlapping keys and multiplies by the number of duplicates on each side. A key appearing twice in `x` and three times in `y` contributes 2 * 3 = 6 rows to an inner join. The other join types build on that base: the left prediction adds the unmatched left rows, the right prediction adds the unmatched right rows, and the full prediction adds both. Keys are compared the way the join compares them, so the counts are the ones the join returns. That includes NA keys: `merge()`, dplyr and data.table all match an NA key to NA keys in the other table by default, and the prediction counts those pairs. The report warns when NAs are present, and `join_spy(..., na_matches = "never")` predicts the join that leaves them unmatched.
 
 Checking the prediction before running the join is the cheapest correctness test joins offer. If we believe the join is a simple lookup and `expected_rows$left` exceeds `nrow(x)`, the belief is wrong, and we have learned it before any rows were produced. The wrappers in the next section automate exactly this comparison.
 
@@ -481,7 +481,7 @@ result <- merge(tickets, events, by = "event_id")
 expl <- join_explain(result, tickets, events, by = "event_id", type = "inner")
 ```
 
-The output has two parts. The row-count section states the before and after sizes and flags the direction of the change. The explanation section then decomposes the change into its causes: duplicate keys multiplying rows, unmatched keys being dropped or padded, and NA keys that never match. Usually when a table grows unexpectedly, the answer is a handful of keys with duplicates on one side. Passing `type` tells the function which join was performed so it attributes dropped rows correctly.
+The output has two parts. The row-count section states the before and after sizes and flags the direction of the change. The explanation section then decomposes the change into its causes: duplicate keys multiplying rows, unmatched keys being dropped or padded, and NA keys matching each other. Usually when a table grows unexpectedly, the answer is a handful of keys with duplicates on one side. Passing `type` tells the function which join was performed so it attributes dropped rows correctly.
 
 The explanation is also returned invisibly as a list, with the row counts, the difference, per-side duplicate counts, and the matched/left-only/right-only key counts:
 
@@ -561,7 +561,7 @@ result <- left_join_spy(patients, labs, by = "patient_id")
 head(result)
 ```
 
-After the report, the wrapper announces the join, performs it, and compares the actual row count to the prediction, flagging any discrepancy. That final check closes the loop: a mismatch between predicted and actual rows means the prediction's assumptions (usually around NA keys) did not hold, and the message says so at the join site. All four wrappers (`left_join_spy`, `right_join_spy`, `inner_join_spy`, `full_join_spy`) share the same interface. The wrappers are convenient for exploratory work; in production, we might prefer calling `join_spy()` first and inspecting the report programmatically before proceeding, or `join_strict()` when there is a cardinality worth enforcing. The wrappers also accept a `backend` parameter (`"base"`, `"dplyr"`, or `"data.table"`) that overrides automatic backend detection.
+After the report, the wrapper announces the join, performs it, and compares the actual row count to the prediction, flagging any discrepancy. That final check closes the loop: the prediction is made for the backend and arguments of that call, so a mismatch between predicted and actual rows means the join did something the keys alone do not explain, and the message says so at the join site. All four wrappers (`left_join_spy`, `right_join_spy`, `inner_join_spy`, `full_join_spy`) share the same interface. The wrappers are convenient for exploratory work; in production, we might prefer calling `join_spy()` first and inspecting the report programmatically before proceeding, or `join_strict()` when there is a cardinality worth enforcing. The wrappers also accept a `backend` parameter (`"base"`, `"dplyr"`, or `"data.table"`) that overrides automatic backend detection.
 
 Every wrapper attaches the full report to the result as an attribute, so the diagnostics travel with the data:
 

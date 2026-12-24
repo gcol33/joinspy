@@ -477,8 +477,10 @@ larger input; the `threshold` argument adjusts that cut-off.
 
 ## NA keys
 
-`NA` never equals `NA` in R. This is by design, but it surprises people who
-expect two missing values to match.
+`NA == NA` is `NA` in R, yet joins pair missing keys: `merge()`, dplyr and
+data.table all match an NA key on the left to every NA key on the right by
+default. Rows that have nothing in common except a missing ID end up joined
+to each other.
 
 ```{r}
 orders <- data.frame(
@@ -495,8 +497,12 @@ customers <- data.frame(
 join_spy(orders, customers, by = "customer_id")
 ```
 
-We can either remove rows with NA keys before joining, or replace NAs with a
-sentinel value if we actually want them to match:
+The report counts the NA keys on each side and includes their pairings in
+the expected row counts. If missing keys should stay unmatched, we can remove
+those rows before joining, tell the join not to match them (`na_matches =
+"never"` in dplyr, `incomparables = NA` in `merge()`; `join_spy()` takes
+`na_matches = "never"` to predict that join), or make the pairing explicit
+with a sentinel value:
 
 ```{r}
 # Remove
@@ -506,8 +512,8 @@ key_check(orders_clean, customers, by = "customer_id")
 
 Removal is right when missing IDs are noise. When they carry meaning, say
 unattributed orders that should collect under a single placeholder customer,
-the sentinel route makes them joinable. We replace the NA with an impossible
-ID on both sides:
+the sentinel route states that in the data. We replace the NA with an
+impossible ID on both sides:
 
 ```{r}
 orders_s <- orders
@@ -518,20 +524,18 @@ customers_s$customer_id[is.na(customers_s$customer_id)] <- -1
 join_spy(orders_s, customers_s, by = "customer_id")
 ```
 
-The NA warnings are gone and the match rate is 100%. The report now warns
-about something new: the sentinel appears twice on the left, so it is a
-duplicate key, and both formerly missing orders will attach to the same
-`"Unknown"` row:
+The NA warnings are gone and the match rate is 100%. The sentinel appears
+twice on the left, so it is a duplicate key, and both formerly missing orders
+attach to the same `"Unknown"` row:
 
 ```{r}
 merge(orders_s, customers_s, by = "customer_id", all.x = TRUE)
 ```
 
-A sentinel makes missing keys equal to each other, which is the behavior we
-asked for, so the duplication here is expected. The value must be impossible
-as a real ID: `-1` works for positive integer keys, something like
-`"__missing__"` for character keys. Both sides need the replacement, since a
-sentinel on one side and an NA on the other still never match. NA keys
+The value must be impossible as a real ID: `-1` works for positive integer
+keys, something like `"__missing__"` for character keys. Both sides need the
+replacement, since a sentinel on one side and an NA on the other do not
+match. NA keys
 usually arrive from earlier outer joins or from incomplete entry, and
 `join_explain()` lists them as one of its standard explanations, so a
 post-join row-count surprise often traces back to this section.

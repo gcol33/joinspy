@@ -246,8 +246,8 @@ integer IDs stop being distinguishable as doubles.
 
 Separately from string quality, `join_spy()` summarizes each table's keys:
 rows, unique keys, duplicated keys, NA keys. Duplicates matter because each
-match against a duplicated key multiplies rows; NA keys matter because they
-will not match. From the per-key counts the report predicts the result size
+match against a duplicated key multiplies rows; NA keys matter because joins
+match them to each other. From the per-key counts the report predicts the result size
 of all four join types. The inner-join figure is the sum, over matched keys,
 of the product of each side's counts, which is exactly the arithmetic that
 turns a harmless-looking duplicate into a memory problem. The report object
