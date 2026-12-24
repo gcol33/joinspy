@@ -132,7 +132,7 @@ join_explain <- function(result, x, y, by, type = NULL) {
   if (!is.null(type) && type == "inner" && match_info$n_left_only > 0) {
     explanations <- c(explanations, sprintf(
       "Inner join dropped %d unmatched left rows",
-      match_info$n_left_only
+      sum(x_keys %in% match_info$left_only_keys)
     ))
   }
 

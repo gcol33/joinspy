@@ -128,10 +128,11 @@ log_report <- function(report, file, append = FALSE, timestamp = TRUE) {
     } else if (is.logical(val)) {
       if (is.na(val)) "null" else if (val) "true" else "false"
     } else if (is.numeric(val)) {
+      num <- ifelse(is.finite(val), as.character(val), "null")
       if (length(val) == 1) {
-        as.character(val)
+        num
       } else {
-        paste0("[", paste(val, collapse = ", "), "]")
+        paste0("[", paste(num, collapse = ", "), "]")
       }
     } else if (is.character(val)) {
       if (length(val) == 0) {
