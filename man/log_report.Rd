@@ -29,6 +29,17 @@ Invisibly returns the file path.
 Writes a \code{JoinReport} object to a file for audit trails and reproducibility.
 Supports plain text, JSON, and RDS formats.
 }
+\section{JSON fields}{
+
+The type of a field does not depend on the report. \code{by} is an object with
+the arrays \code{x} and \code{y}, the join columns of the left and right table in
+matching order. \code{x_summary}, \code{y_summary}, \code{match_analysis} and
+\code{expected_rows} are objects of numbers, \code{n_issues} is a number, and
+\code{issue_types} is an array of strings, empty when no issue was found. A
+number that is undefined, such as the match rate of an empty table, is
+\code{null}. \code{logged_at} is present when \code{timestamp = TRUE}.
+}
+
 \examples{
 orders <- data.frame(id = 1:3, value = c(10, 20, 30))
 customers <- data.frame(id = c(1, 2, 4), name = c("A", "B", "D"))

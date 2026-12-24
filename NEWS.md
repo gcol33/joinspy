@@ -5,6 +5,9 @@
 - Predicted row counts now treat `NA` keys as the join does. `merge()`, dplyr and data.table all match an `NA` key to `NA` keys in the other table by default; `join_spy()` predicted the counts as if they never matched, and the wrappers then reported a result that differed from the expectation. Unique, duplicate and matched key counts, `key_duplicates()`, `detect_cardinality()`, `check_cartesian()`, `join_strict()` and `join_explain()` follow the same rule. For composite keys, a missing component no longer makes the whole key missing: `("b", NA)` and `("c", NA)` are different keys.
 - Numeric keys are compared exactly in the predictions. They were compared through their 15-significant-digit labels, so `0.1 + 0.2` and `0.3` counted as one key although no join matches them.
 - Key strings that are not valid in their encoding no longer abort `join_spy()`, `key_check()` and `join_repair()` with "invalid multibyte string". They are reported as an `invalid_encoding` issue, and the other string checks run on the valid values.
+- The JSON log has the same field types for every report. `by` and `issue_types` were a string for one element and an array otherwise; `issue_types` is now always an array, and `by` is an object with the arrays `x` and `y`, so the left column of a key such as `c(id = "cid")` is recorded too. Code that reads `by` or `issue_types` from the log has to be adapted. The fields are listed in `?log_report`.
+- The JSON log escapes all control characters; only line breaks, carriage returns and tabs were escaped.
+- Text logs and the title of the overlap plot show differently named join columns as `id = cid`, as the printed report does.
 - The integer-versus-double precision check looks at the double column on either side; it only looked at the left one.
 
 ## Improvements

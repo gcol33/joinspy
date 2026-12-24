@@ -577,7 +577,10 @@ wrapper in Python, a shell script that greps last night's log. joinspy
 serializes reports with an internal base-R writer, so the package carries no
 JSON dependency, and the output is plain JSON that any parser reads. Each
 entry records the join key, both table summaries, the match analysis, the
-expected row counts, the issue count and types, and a timestamp.
+expected row counts, the issue count and types, and a timestamp. Field types
+are the same in every entry: `by` holds the join columns of each table as the
+arrays `x` and `y`, also when the key is a single column, and `issue_types` is
+an array that is empty when nothing was found. `?log_report` lists the fields.
 
 Each report is appended as its own object, so the file is a sequence of JSON
 objects; line-oriented tools work on it directly, and a full parser reads it

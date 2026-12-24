@@ -13,6 +13,7 @@
 JSON string.
 }
 \description{
-Simple JSON serialization (no dependencies)
+A vector of length one is written as a scalar and any other vector as an
+array. Wrap a field in \code{\link[=I]{I()}} to write it as an array at every length.
 }
 \keyword{internal}

@@ -44,11 +44,7 @@ print.JoinReport <- function(x, ...) {
   }
 
   # Key columns
-  by_cols <- .resolve_by(x$by)
-  by_display <- paste(
-    ifelse(by_cols$x == by_cols$y, by_cols$x, paste0(by_cols$x, " = ", by_cols$y)),
-    collapse = ", "
-  )
+  by_display <- .format_by(x$by)
   cli_text("Join columns: {.field {by_display}}")
   cat("\n")
 
@@ -285,7 +281,7 @@ plot.JoinReport <- function(x, file = NULL, width = 6, height = 5,
   graphics::text(1.5, -1.3, "Right only", cex = 0.9, col = colors[2])
 
   # Add title
-  by_str <- paste(x$by, collapse = ", ")
+  by_str <- .format_by(x$by)
   graphics::title(main = paste("Key Overlap:", by_str), cex.main = 1.2)
 
   # Add percentages as subtitle

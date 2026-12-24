@@ -19,6 +19,15 @@
 #'
 #' @return Invisibly returns the file path.
 #'
+#' @section JSON fields:
+#' The type of a field does not depend on the report. `by` is an object with
+#' the arrays `x` and `y`, the join columns of the left and right table in
+#' matching order. `x_summary`, `y_summary`, `match_analysis` and
+#' `expected_rows` are objects of numbers, `n_issues` is a number, and
+#' `issue_types` is an array of strings, empty when no issue was found. A
+#' number that is undefined, such as the match rate of an empty table, is
+#' `null`. `logged_at` is present when `timestamp = TRUE`.
+#'
 #' @examples
 #' orders <- data.frame(id = 1:3, value = c(10, 20, 30))
 #' customers <- data.frame(id = c(1, 2, 4), name = c("A", "B", "D"))
@@ -65,13 +74,18 @@ log_report <- function(report, file, append = FALSE, timestamp = TRUE) {
 }
 
 #' Convert JoinReport to list for serialization
+#'
+#' Fields that hold a set of names are marked with [I()], so that they are
+#' JSON arrays whatever their length.
+#'
 #' @param report A JoinReport object.
 #' @param timestamp Include timestamp.
 #' @return List representation.
 #' @keywords internal
 .report_to_list <- function(report, timestamp = TRUE) {
+  by <- .resolve_by(report$by)
   result <- list(
-    by = report$by,
+    by = list(x = I(by$x), y = I(by$y)),
     x_summary = list(
       n_rows = report$x_summary$n_rows,
       n_unique = report$x_summary$n_unique,
@@ -94,7 +108,7 @@ log_report <- function(report, file, append = FALSE, timestamp = TRUE) {
     ),
     expected_rows = as.list(report$expected_rows),
     n_issues = length(report$issues),
-    issue_types = unique(vapply(report$issues, function(i) i$type, character(1)))
+    issue_types = I(unique(vapply(report$issues, function(i) i$type, character(1))))
   )
 
   if (timestamp) {
@@ -114,38 +128,43 @@ log_report <- function(report, file, append = FALSE, timestamp = TRUE) {
   s <- gsub("\n", "\\n", s, fixed = TRUE)
   s <- gsub("\r", "\\r", s, fixed = TRUE)
   s <- gsub("\t", "\\t", s, fixed = TRUE)
+  for (code in setdiff(1:31, utf8ToInt("\n\r\t"))) {
+    s <- gsub(intToUtf8(code), sprintf("\\u%04x", code), s, fixed = TRUE)
+  }
   s
 }
 
 #' Simple JSON serialization (no dependencies)
+#'
+#' A vector of length one is written as a scalar and any other vector as an
+#' array. Wrap a field in [I()] to write it as an array at every length.
+#'
 #' @param x List to convert.
 #' @return JSON string.
 #' @keywords internal
 .to_json <- function(x) {
   .to_json_value <- function(val) {
     if (is.null(val)) {
-      "null"
-    } else if (is.logical(val)) {
-      if (is.na(val)) "null" else if (val) "true" else "false"
+      return("null")
+    }
+    if (is.list(val)) {
+      return(.to_json(val))
+    }
+
+    items <- if (is.logical(val)) {
+      ifelse(val, "true", "false")
     } else if (is.numeric(val)) {
-      num <- ifelse(is.finite(val), as.character(val), "null")
-      if (length(val) == 1) {
-        num
-      } else {
-        paste0("[", paste(num, collapse = ", "), "]")
-      }
-    } else if (is.character(val)) {
-      if (length(val) == 0) {
-        "[]"
-      } else if (length(val) == 1) {
-        paste0("\"", .json_escape(val), "\"")
-      } else {
-        paste0("[", paste0("\"", .json_escape(val), "\"", collapse = ", "), "]")
-      }
-    } else if (is.list(val)) {
-      .to_json(val)
+      ifelse(is.finite(val), as.character(val), NA)
     } else {
-      paste0("\"", as.character(val), "\"")
+      text <- as.character(val)
+      ifelse(is.na(text), NA, paste0("\"", .json_escape(text), "\""))
+    }
+    items[is.na(items)] <- "null"
+
+    if (length(val) == 1 && !inherits(val, "AsIs")) {
+      items
+    } else {
+      paste0("[", paste(items, collapse = ", "), "]")
     }
   }
 
@@ -175,7 +194,7 @@ log_report <- function(report, file, append = FALSE, timestamp = TRUE) {
     lines <- c(lines, paste0(rep("-", 60), collapse = ""))
   }
 
-  lines <- c(lines, paste0("Join Key: ", paste(report$by, collapse = ", ")))
+  lines <- c(lines, paste0("Join Key: ", .format_by(report$by)))
   lines <- c(lines, "")
 
   # Left table summary

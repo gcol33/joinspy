@@ -15,6 +15,7 @@
 List representation.
 }
 \description{
-Convert JoinReport to list for serialization
+Fields that hold a set of names are marked with \code{\link[=I]{I()}}, so that they are
+JSON arrays whatever their length.
 }
 \keyword{internal}

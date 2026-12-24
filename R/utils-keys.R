@@ -19,6 +19,20 @@
   list(x = ifelse(named, nms, y), y = y)
 }
 
+#' Describe the join columns for display
+#'
+#' @param by Join columns, see [.resolve_by()].
+#' @return A single string; a pair of differently named columns is shown as
+#'   `left = right`.
+#' @keywords internal
+.format_by <- function(by) {
+  cols <- .resolve_by(by)
+  paste(
+    ifelse(cols$x == cols$y, cols$x, paste0(cols$x, " = ", cols$y)),
+    collapse = ", "
+  )
+}
+
 #' Validate that an object is a data frame
 #'
 #' @param x Object to check.
