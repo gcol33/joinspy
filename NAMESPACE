@@ -23,17 +23,23 @@ export(log_report)
 export(right_join_spy)
 export(set_log_file)
 export(suggest_repairs)
-importFrom(cli,cli_abort)
-importFrom(cli,cli_alert_danger)
-importFrom(cli,cli_alert_info)
-importFrom(cli,cli_alert_success)
-importFrom(cli,cli_alert_warning)
-importFrom(cli,cli_code)
-importFrom(cli,cli_h1)
-importFrom(cli,cli_h2)
-importFrom(cli,cli_text)
-importFrom(rlang,"%||%")
-importFrom(rlang,.data)
-importFrom(utils,adist)
-importFrom(utils,head)
-importFrom(utils,object.size)
+importFrom(cli,
+  cli_abort,
+  cli_alert_danger,
+  cli_alert_info,
+  cli_alert_success,
+  cli_alert_warning,
+  cli_code,
+  cli_h1,
+  cli_h2,
+  cli_text
+)
+importFrom(rlang,
+  "%||%",
+  .data
+)
+importFrom(utils,
+  adist,
+  head,
+  object.size
+)
