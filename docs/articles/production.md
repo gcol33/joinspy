@@ -590,9 +590,9 @@ report <- join_spy(sensors, readings, by = "sensor_id")
 # Text format -- human-readable
 txt_log <- tempfile(fileext = ".log")
 log_report(report, txt_log)
-#> ✔ Report logged to C:\Users\GILLES~1\AppData\Local\Temp\Rtmpopuevz\file7850524a572e.log
+#> ✔ Report logged to C:\Users\GILLES~1\AppData\Local\Temp\RtmpWatHzw\file273445c3d44ea.log
 cat(readLines(txt_log), sep = "\n")
-#> Logged: 2026-12-24 17:03:07
+#> Logged: 2026-12-24 21:31:47
 #> ------------------------------------------------------------
 #> Join Key: sensor_id
 #> 
@@ -640,10 +640,13 @@ works on the raw file.
 # JSON format -- machine-readable
 json_log <- tempfile(fileext = ".json")
 log_report(report, json_log)
-#> ✔ Report logged to C:\Users\GILLES~1\AppData\Local\Temp\Rtmpopuevz\file7850365913f3.json
+#> ✔ Report logged to C:\Users\GILLES~1\AppData\Local\Temp\RtmpWatHzw\file27344334c56ee.json
 cat(readLines(json_log), sep = "\n")
 #> {
-#>   "by": "sensor_id",
+#>   "by": {
+#>   "x": ["sensor_id"],
+#>   "y": ["sensor_id"]
+#> },
 #>   "x_summary": {
 #>   "n_rows": 4,
 #>   "n_unique": 4,
@@ -671,8 +674,8 @@ cat(readLines(json_log), sep = "\n")
 #>   "full": 5
 #> },
 #>   "n_issues": 1,
-#>   "issue_types": "near_match",
-#>   "logged_at": "2026-12-24 17:03:07"
+#>   "issue_types": ["near_match"],
+#>   "logged_at": "2026-12-24 21:31:47"
 #> }
 unlink(json_log)
 ```
@@ -699,7 +702,7 @@ to the file.
 
 auto_log <- tempfile(fileext = ".log")
 set_log_file(auto_log, format = "text")
-#> ℹ Automatic logging enabled: C:\Users\GILLES~1\AppData\Local\Temp\Rtmpopuevz\file7850129d5f80.log
+#> ℹ Automatic logging enabled: C:\Users\GILLES~1\AppData\Local\Temp\RtmpWatHzw\file2734458b72828.log
 
 # These joins are automatically logged
 result1 <- left_join_spy(sensors, readings, by = "sensor_id", .quiet = TRUE)
@@ -708,7 +711,7 @@ result2 <- inner_join_spy(sensors, readings, by = "sensor_id", .quiet = TRUE)
 # Check what got logged
 cat(readLines(auto_log), sep = "\n")
 #> 
-#> Logged: 2026-12-24 17:03:07
+#> Logged: 2026-12-24 21:31:47
 #> ------------------------------------------------------------
 #> Join Key: sensor_id
 #> 
@@ -740,7 +743,7 @@ cat(readLines(auto_log), sep = "\n")
 #>   near_match: 1
 #> ============================================================
 #> 
-#> Logged: 2026-12-24 17:03:07
+#> Logged: 2026-12-24 21:31:47
 #> ------------------------------------------------------------
 #> Join Key: sensor_id
 #> 
@@ -789,7 +792,7 @@ configured:
 
 fn_log <- tempfile(fileext = ".log")
 previous <- set_log_file(fn_log)
-#> ℹ Automatic logging enabled: C:\Users\GILLES~1\AppData\Local\Temp\Rtmpopuevz\file785021231ec2.log
+#> ℹ Automatic logging enabled: C:\Users\GILLES~1\AppData\Local\Temp\RtmpWatHzw\file2734420156945.log
 
 result <- left_join_spy(sensors, readings, by = "sensor_id", .quiet = TRUE)
 
@@ -828,7 +831,12 @@ serializes reports with an internal base-R writer, so the package
 carries no JSON dependency, and the output is plain JSON that any parser
 reads. Each entry records the join key, both table summaries, the match
 analysis, the expected row counts, the issue count and types, and a
-timestamp.
+timestamp. Field types are the same in every entry: `by` holds the join
+columns of each table as the arrays `x` and `y`, also when the key is a
+single column, and `issue_types` is an array that is empty when nothing
+was found.
+[`?log_report`](https://gillescolling.com/joinspy/reference/log_report.md)
+lists the fields.
 
 Each report is appended as its own object, so the file is a sequence of
 JSON objects; line-oriented tools work on it directly, and a full parser
@@ -840,7 +848,7 @@ monitoring script:
 
 json_log <- tempfile(fileext = ".json")
 set_log_file(json_log, format = "json")
-#> ℹ Automatic logging enabled: C:\Users\GILLES~1\AppData\Local\Temp\Rtmpopuevz\file785046f55083.json
+#> ℹ Automatic logging enabled: C:\Users\GILLES~1\AppData\Local\Temp\RtmpWatHzw\file2734453332871.json
 
 r1 <- left_join_spy(sensors, readings, by = "sensor_id", .quiet = TRUE)
 r2 <- inner_join_spy(orders, customers, by = "customer_id", .quiet = TRUE)
@@ -1013,13 +1021,13 @@ big_customers <- data.frame(
 # Full analysis
 system.time(report_full <- join_spy(big_orders, big_customers, by = "customer_id"))
 #>    user  system elapsed 
-#>    0.04    0.00    0.09
+#>    0.03    0.00    0.08
 
 # Sampled analysis
 system.time(report_sampled <- join_spy(big_orders, big_customers,
                                         by = "customer_id", sample = 5000))
 #>    user  system elapsed 
-#>    0.06    0.00    0.09
+#>    0.05    0.00    0.05
 ```
 
 The sampled report records its own provenance in `report$sampling` – the
@@ -1072,7 +1080,7 @@ enforcement, and logs everything.
 # --- Setup logging ---
 pipeline_log <- tempfile(fileext = ".log")
 set_log_file(pipeline_log, format = "text")
-#> ℹ Automatic logging enabled: C:\Users\GILLES~1\AppData\Local\Temp\Rtmpopuevz\file78501de75d2b.log
+#> ℹ Automatic logging enabled: C:\Users\GILLES~1\AppData\Local\Temp\RtmpWatHzw\file273442b061ce4.log
 
 # --- Load data (simulated) ---
 orders <- data.frame(
@@ -1145,7 +1153,7 @@ if (file.exists(pipeline_log)) {
   cat(readLines(pipeline_log), sep = "\n")
 }
 #> 
-#> Logged: 2026-12-24 17:03:16
+#> Logged: 2026-12-24 21:31:48
 #> ------------------------------------------------------------
 #> Join Key: customer_id
 #> 
@@ -1237,9 +1245,9 @@ t_check <- system.time(
 
 rbind(merge = t_merge, left_join_spy = t_spy, key_check = t_check)[, 1:3]
 #>               user.self sys.self elapsed
-#> merge              0.30        0    1.27
-#> left_join_spy      0.26        0    1.93
-#> key_check          0.00        0    0.14
+#> merge              0.19     0.00    0.72
+#> left_join_spy      0.37     0.07    1.63
+#> key_check          0.03     0.00    0.11
 ```
 
 The gap between [`merge()`](https://rdrr.io/r/base/merge.html) and

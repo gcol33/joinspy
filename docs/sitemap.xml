@@ -17,6 +17,9 @@
 <url><loc>https://gillescolling.com/joinspy/reference/analyze_join_chain.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/check_cartesian.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/detect_cardinality.html</loc></url>
+<url><loc>https://gillescolling.com/joinspy/reference/dot-addin_data_frames.html</loc></url>
+<url><loc>https://gillescolling.com/joinspy/reference/dot-addin_server.html</loc></url>
+<url><loc>https://gillescolling.com/joinspy/reference/dot-addin_ui.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-analyze_match.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-analyze_multicolumn_keys.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-check_cols.html</loc></url>
@@ -31,6 +34,7 @@
 <url><loc>https://gillescolling.com/joinspy/reference/dot-detect_type_mismatch.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-detect_whitespace.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-encoding_issues.html</loc></url>
+<url><loc>https://gillescolling.com/joinspy/reference/dot-format_by.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-format_bytes.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-joint_ids.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-join_key_rule.html</loc></url>
@@ -47,6 +51,7 @@
 <url><loc>https://gillescolling.com/joinspy/reference/dot-perform_join.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-predict_rows.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-predict_row_counts.html</loc></url>
+<url><loc>https://gillescolling.com/joinspy/reference/dot-report_as_printed.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-report_to_list.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-report_to_text.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-resolve_backend.html</loc></url>

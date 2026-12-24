@@ -41,6 +41,16 @@ log_report(report, file, append = FALSE, timestamp = TRUE)
 
 Invisibly returns the file path.
 
+## JSON fields
+
+The type of a field does not depend on the report. `by` is an object
+with the arrays `x` and `y`, the join columns of the left and right
+table in matching order. `x_summary`, `y_summary`, `match_analysis` and
+`expected_rows` are objects of numbers, `n_issues` is a number, and
+`issue_types` is an array of strings, empty when no issue was found. A
+number that is undefined, such as the match rate of an empty table, is
+`null`. `logged_at` is present when `timestamp = TRUE`.
+
 ## See also
 
 [`join_spy()`](https://gillescolling.com/joinspy/reference/join_spy.md),

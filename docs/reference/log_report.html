@@ -106,6 +106,18 @@ Default <code>FALSE</code>.</p></dd>
     <p>Invisibly returns the file path.</p>
     </div>
     <div class="section level2">
+    <h2 id="json-fields">JSON fields<a class="anchor" aria-label="anchor" href="#json-fields"></a></h2>
+
+
+<p>The type of a field does not depend on the report. <code>by</code> is an object with
+the arrays <code>x</code> and <code>y</code>, the join columns of the left and right table in
+matching order. <code>x_summary</code>, <code>y_summary</code>, <code>match_analysis</code> and
+<code>expected_rows</code> are objects of numbers, <code>n_issues</code> is a number, and
+<code>issue_types</code> is an array of strings, empty when no issue was found. A
+number that is undefined, such as the match rate of an empty table, is
+<code>null</code>. <code>logged_at</code> is present when <code>timestamp = TRUE</code>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="join_spy.html">join_spy()</a></code>, <code><a href="last_report.html">last_report()</a></code></p></div>
     </div>

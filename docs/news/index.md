@@ -31,6 +31,22 @@
   with “invalid multibyte string”. They are reported as an
   `invalid_encoding` issue, and the other string checks run on the valid
   values.
+- The RStudio addin shows the report. “Run Diagnostics” left the output
+  panel blank, because the printed report goes through cli and was not
+  captured. The table selectors also keep their height instead of being
+  overlapped by the column selector, and columns chosen for a previous
+  pair of tables no longer carry over to tables that lack them.
+- The JSON log has the same field types for every report. `by` and
+  `issue_types` were a string for one element and an array otherwise;
+  `issue_types` is now always an array, and `by` is an object with the
+  arrays `x` and `y`, so the left column of a key such as
+  `c(id = "cid")` is recorded too. Code that reads `by` or `issue_types`
+  from the log has to be adapted. The fields are listed in
+  [`?log_report`](https://gillescolling.com/joinspy/reference/log_report.md).
+- The JSON log escapes all control characters; only line breaks,
+  carriage returns and tabs were escaped.
+- Text logs and the title of the overlap plot show differently named
+  join columns as `id = cid`, as the printed report does.
 - The integer-versus-double precision check looks at the double column
   on either side; it only looked at the left one.
 
