@@ -18,30 +18,48 @@ addin_join_inspector <- function() {
     cli_abort("The {.pkg miniUI} package is required for this addin. Install it with {.code install.packages(\"miniUI\")}.")
   }
 
-  # Get data frames from global environment
   env <- globalenv()
-  obj_names <- ls(envir = env)
-  df_names <- obj_names[vapply(obj_names, function(n) {
-    is.data.frame(get(n, envir = env))
-  }, logical(1))]
-
+  df_names <- .addin_data_frames(env)
   if (length(df_names) < 2) {
     cli_abort("Need at least 2 data frames in the global environment.")
   }
 
-  ui <- miniUI::miniPage(
+  viewer <- shiny::dialogViewer("Join Inspector", width = 700, height = 600)
+  shiny::runGadget(.addin_ui(df_names), .addin_server(env), viewer = viewer)
+}
+
+#' Names of the Data Frames in an Environment
+#'
+#' @param env Environment to search.
+#' @return Character vector of object names.
+#' @keywords internal
+.addin_data_frames <- function(env) {
+  obj_names <- ls(envir = env)
+  obj_names[vapply(obj_names, function(n) {
+    is.data.frame(get(n, envir = env))
+  }, logical(1))]
+}
+
+#' User Interface of the Join Inspector
+#'
+#' @param df_names Names of the data frames offered for selection, at least two.
+#' @return A 'miniUI' page.
+#' @keywords internal
+.addin_ui <- function(df_names) {
+  miniUI::miniPage(
     miniUI::gadgetTitleBar("Join Inspector"),
     miniUI::miniContentPanel(
       shiny::fillCol(
         flex = c(NA, NA, NA, 1),
         shiny::fillRow(
           flex = c(1, 1),
+          height = "75px",
           shiny::selectInput("left_df", "Left Table (x)",
                              choices = df_names,
                              selected = df_names[1]),
           shiny::selectInput("right_df", "Right Table (y)",
                              choices = df_names,
-                             selected = if (length(df_names) > 1) df_names[2] else df_names[1])
+                             selected = df_names[2])
         ),
         shiny::uiOutput("by_selector"),
         shiny::actionButton("run", "Run Diagnostics",
@@ -51,46 +69,45 @@ addin_join_inspector <- function() {
       )
     )
   )
+}
 
-  server <- function(input, output, session) {
+#' Server Function of the Join Inspector
+#'
+#' @param env Environment holding the data frames.
+#' @return A Shiny server function.
+#' @keywords internal
+.addin_server <- function(env) {
+  function(input, output, session) {
+    tables <- shiny::reactive({
+      shiny::req(input$left_df, input$right_df)
+      list(
+        x = get(input$left_df, envir = env),
+        y = get(input$right_df, envir = env)
+      )
+    })
+    common_cols <- shiny::reactive(intersect(names(tables()$x), names(tables()$y)))
+
     # Dynamic column selector based on selected data frames
     output$by_selector <- shiny::renderUI({
-      left <- input$left_df
-      right <- input$right_df
-
-      if (is.null(left) || is.null(right)) return(NULL)
-
-      left_df <- get(left, envir = env)
-      right_df <- get(right, envir = env)
-
-      common_cols <- intersect(names(left_df), names(right_df))
-
-      if (length(common_cols) == 0) {
+      if (length(common_cols()) == 0) {
         shiny::helpText("No common columns found between tables")
       } else {
         shiny::selectInput("by_cols", "Join Column(s)",
-                           choices = common_cols,
-                           selected = common_cols[1],
+                           choices = common_cols(),
+                           selected = common_cols()[1],
                            multiple = TRUE)
       }
     })
 
     # Run diagnostics
     report_text <- shiny::eventReactive(input$run, {
-      left <- input$left_df
-      right <- input$right_df
-      by_cols <- input$by_cols
-
-      if (is.null(left) || is.null(right) || is.null(by_cols)) {
+      # An input keeps its last value after its control is removed, so columns
+      # chosen for a previous pair of tables can still be present
+      by_cols <- intersect(input$by_cols, common_cols())
+      if (length(by_cols) == 0) {
         return("Please select tables and join columns")
       }
-
-      left_df <- get(left, envir = env)
-      right_df <- get(right, envir = env)
-
-      # Capture print output
-      report <- join_spy(left_df, right_df, by = by_cols)
-      paste(utils::capture.output(print(report)), collapse = "\n")
+      .report_as_printed(join_spy(tables()$x, tables()$y, by = by_cols))
     })
 
     output$report <- shiny::renderText({
@@ -102,7 +119,19 @@ addin_join_inspector <- function() {
       shiny::stopApp()
     })
   }
+}
 
-  viewer <- shiny::dialogViewer("Join Inspector", width = 700, height = 600)
-  shiny::runGadget(ui, server, viewer = viewer)
+#' Printed Form of a Join Report as Plain Text
+#'
+#' `print()` writes the report through 'cli', which signals conditions instead
+#' of writing to standard output, and separates sections with [cat()]. The
+#' 'cli' lines are collected and the separators discarded, since the section
+#' headings bring their own spacing.
+#'
+#' @param report A `JoinReport` object.
+#' @return A single string without terminal styling.
+#' @keywords internal
+.report_as_printed <- function(report) {
+  utils::capture.output(lines <- cli::cli_fmt(print(report)))
+  paste(cli::ansi_strip(lines), collapse = "\n")
 }
