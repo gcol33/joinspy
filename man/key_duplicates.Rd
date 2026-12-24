@@ -26,7 +26,9 @@ Returns an empty data frame (0 rows) if no duplicates found.
 \description{
 Identifies rows with duplicate values in the specified key columns.
 Returns a data frame containing only the rows with duplicated keys,
-along with a count of occurrences.
+along with a count of occurrences. Missing values count as key values, as
+they do in \code{duplicated()} and in joins: two rows with an \code{NA} key are
+duplicates of each other.
 }
 \examples{
 df <- data.frame(

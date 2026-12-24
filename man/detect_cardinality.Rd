@@ -4,7 +4,7 @@
 \alias{detect_cardinality}
 \title{Detect Join Relationship Type}
 \usage{
-detect_cardinality(x, y, by)
+detect_cardinality(x, y, by, na_matches = c("na", "never"))
 }
 \arguments{
 \item{x}{A data frame (left table).}
@@ -12,6 +12,10 @@ detect_cardinality(x, y, by)
 \item{y}{A data frame (right table).}
 
 \item{by}{Column names to join by.}
+
+\item{na_matches}{How the join treats missing keys: \code{"na"} (default) matches
+\code{NA} to \code{NA}, \code{"never"} leaves keys with a missing value unmatched. See
+\code{\link[=join_spy]{join_spy()}}.}
 }
 \value{
 Character string: "1:1", "1:n", "n:1", or "n:m".

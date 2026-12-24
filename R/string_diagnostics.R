@@ -2,6 +2,21 @@
 # String Diagnostic Utilities
 # =============================================================================
 
+#' Blank Out Strings That Are Invalid in Their Encoding
+#'
+#' Pattern matching, case conversion and character counting fail on strings
+#' whose bytes are not valid in their declared encoding. The string checks run
+#' on the remaining values; invalid ones are reported by
+#' [.detect_encoding_issues()].
+#'
+#' @param x A character vector.
+#' @return `x` with invalid strings replaced by `NA`.
+#' @keywords internal
+.valid_strings <- function(x) {
+  x[!validEnc(x)] <- NA_character_
+  x
+}
+
 #' Detect Whitespace Issues in Keys
 #'
 #' Checks for leading or trailing whitespace in character vectors.
@@ -25,6 +40,7 @@
     ))
   }
 
+  x <- .valid_strings(x)
   leading <- which(grepl("^\\s+", x))
   trailing <- which(grepl("\\s+$", x))
   affected_idx <- unique(c(leading, trailing))
@@ -54,6 +70,8 @@
     return(list(has_issues = FALSE, mismatches = data.frame()))
   }
 
+  x <- .valid_strings(x)
+  y <- .valid_strings(y)
   x_unique <- unique(x[!is.na(x)])
   y_unique <- unique(y[!is.na(y)])
 
@@ -88,15 +106,17 @@
 
 #' Detect Encoding Issues in Keys
 #'
-#' Checks for encoding inconsistencies and invisible Unicode characters.
+#' Checks for encoding inconsistencies, invisible Unicode characters and
+#' strings that are not valid in their declared encoding.
 #'
 #' @param x A character vector to check.
 #' @return A list with:
 #' \describe{
-#'   \item{has_issues}{Logical indicating if encoding issues found}
+#'   \item{has_issues}{Logical indicating if any encoding issue was found}
 #'   \item{mixed_encoding}{Logical if multiple encodings detected}
 #'   \item{invisible_chars}{Indices of values with invisible Unicode}
-#'   \item{affected_values}{Values with encoding issues}
+#'   \item{affected_values}{Values with invisible Unicode}
+#'   \item{invalid}{Indices of values that are not valid in their encoding}
 #' }
 #' @keywords internal
 .detect_encoding_issues <- function(x) {
@@ -105,7 +125,8 @@
       has_issues = FALSE,
       mixed_encoding = FALSE,
       invisible_chars = integer(0),
-      affected_values = character(0)
+      affected_values = character(0),
+      invalid = integer(0)
     ))
   }
 
@@ -113,6 +134,8 @@
   encodings <- Encoding(x)
   mixed <- length(unique(encodings[encodings != "unknown"])) > 1
 
+  invalid_idx <- which(!validEnc(x))
+  x <- .valid_strings(x)
 
   # Check for invisible Unicode characters (zero-width spaces, etc.)
   # Common invisible characters:
@@ -124,13 +147,14 @@
   invisible_pattern <- "[\u200B\u200C\u200D\uFEFF\u00A0]"
   invisible_idx <- which(grepl(invisible_pattern, x, perl = TRUE))
 
-  has_issues <- mixed || length(invisible_idx) > 0
+  has_issues <- mixed || length(invisible_idx) > 0 || length(invalid_idx) > 0
 
   list(
     has_issues = has_issues,
     mixed_encoding = mixed,
     invisible_chars = invisible_idx,
-    affected_values = if (length(invisible_idx) > 0) unique(x[invisible_idx]) else character(0)
+    affected_values = if (length(invisible_idx) > 0) unique(x[invisible_idx]) else character(0),
+    invalid = invalid_idx
   )
 }
 
@@ -140,30 +164,23 @@
 #'
 #' @param data A data frame.
 #' @param by Column name(s) to summarize.
-#' @return A list with summary statistics.
+#' @param rule Matching rule, see [.key_rule()]. Keys that cannot match are
+#'   left out of the unique and duplicate counts.
+#' @return A list with summary statistics. `n_na` counts the rows with a
+#'   missing value in any key column.
 #' @keywords internal
-.summarize_keys <- function(data, by) {
-  n_rows <- nrow(data)
-
-  keys <- .make_key(data, by)
-
-  n_na <- sum(is.na(keys))
-  keys_no_na <- keys[!is.na(keys)]
-  n_unique <- length(unique(keys_no_na))
-
-  # Count duplicates (keys appearing more than once)
-  key_counts <- table(keys_no_na)
-  dup_keys <- names(key_counts[key_counts > 1])
-  n_dup_keys <- length(dup_keys)
-  n_dup_rows <- sum(key_counts[key_counts > 1])
+.summarize_keys <- function(data, by, rule = .key_rule()) {
+  ids <- .key_index(data, NULL, by, rule = rule)$x
+  key_counts <- tabulate(ids)
+  duplicated_ids <- which(key_counts > 1)
 
   list(
-    n_rows = n_rows,
-    n_unique = n_unique,
-    n_duplicates = n_dup_keys,
-    n_duplicate_rows = n_dup_rows,
-    n_na = n_na,
-    duplicate_keys = dup_keys
+    n_rows = nrow(data),
+    n_unique = sum(key_counts > 0),
+    n_duplicates = length(duplicated_ids),
+    n_duplicate_rows = sum(key_counts[duplicated_ids]),
+    n_na = sum(.key_flag_rows(.key_columns(data, by))),
+    duplicate_keys = as.character(.make_key(data, by)[match(duplicated_ids, ids)])
   )
 }
 
@@ -171,22 +188,23 @@
 #'
 #' Compares keys from two tables to determine overlap.
 #'
-#' @param x_keys Vector of keys from left table (NA removed).
-#' @param y_keys Vector of keys from right table (NA removed).
-#' @param x_n_rows Total rows in left table.
+#' @param counts Per-key row counts of both tables, from [.key_counts()].
+#' @param x_keys Key value per row of the left table, from [.make_key()].
+#' @param y_keys Key value per row of the right table.
 #' @return A list with match analysis.
 #' @keywords internal
-.analyze_match <- function(x_keys, y_keys, x_n_rows) {
-  x_unique <- unique(x_keys[!is.na(x_keys)])
-  y_unique <- unique(y_keys[!is.na(y_keys)])
+.analyze_match <- function(counts, x_keys, y_keys) {
+  in_x <- counts$x > 0
+  in_y <- counts$y > 0
+  key_values <- function(selected, ids, keys) keys[match(which(selected), ids)]
 
-  matched <- intersect(x_unique, y_unique)
-  left_only <- setdiff(x_unique, y_unique)
-  right_only <- setdiff(y_unique, x_unique)
+  matched <- key_values(in_x & in_y, counts$index$x, x_keys)
+  left_only <- key_values(in_x & !in_y, counts$index$x, x_keys)
+  right_only <- key_values(in_y & !in_x, counts$index$y, y_keys)
 
   # Match rate: proportion of left table keys that have a match
-  match_rate <- if (length(x_unique) > 0) {
-    length(matched) / length(x_unique)
+  match_rate <- if (any(in_x)) {
+    length(matched) / sum(in_x)
   } else {
     NA_real_
   }
@@ -202,52 +220,40 @@
   )
 }
 
+#' Row Counts of Each Join Type From Per-Key Counts
+#'
+#' @param counts Per-key row counts of both tables, from [.key_counts()].
+#' @return A list with the row counts of the inner, left, right and full join.
+#' @keywords internal
+.predict_rows <- function(counts) {
+  # Inner join: sum over keys of the product of the two tables' counts
+  inner <- sum(as.numeric(counts$x) * as.numeric(counts$y))
+
+  # Outer joins keep the rows without a partner
+  x_unmatched <- sum(counts$x[counts$y == 0]) + counts$x_unmatchable
+  y_unmatched <- sum(counts$y[counts$x == 0]) + counts$y_unmatchable
+
+  list(
+    inner = inner,
+    left = inner + x_unmatched,
+    right = inner + y_unmatched,
+    full = inner + x_unmatched + y_unmatched
+  )
+}
+
 #' Predict Row Counts for Different Join Types
 #'
-#' Estimates the number of rows that will result from different join types.
+#' Computes the number of rows that will result from different join types.
 #'
 #' @param x A data frame (left table).
 #' @param y A data frame (right table).
 #' @param by Column names to join by.
+#' @param rule Matching rule, see [.key_rule()].
 #' @return A list with predicted row counts.
 #' @keywords internal
-.predict_row_counts <- function(x, y, by) {
+.predict_row_counts <- function(x, y, by, rule = .key_rule()) {
   resolved <- .resolve_by(by)
-  x_keys <- .make_key(x, resolved$x)
-  y_keys <- .make_key(y, resolved$y)
-
-  # Count occurrences
-  x_counts <- table(x_keys[!is.na(x_keys)])
-  y_counts <- table(y_keys[!is.na(y_keys)])
-
-  # Matched keys
-  matched_keys <- intersect(names(x_counts), names(y_counts))
-
-
-  # Inner join: sum of products of counts for matching keys
-  inner <- sum(
-    as.numeric(.lookup_counts(x_counts, matched_keys)) *
-      as.numeric(.lookup_counts(y_counts, matched_keys))
-  )
-
-  # Left join: inner + unmatched left rows
-  x_unmatched <- sum(is.na(x_keys)) + sum(x_counts[!names(x_counts) %in% matched_keys])
-  left <- inner + x_unmatched
-
-  # Right join: inner + unmatched right rows
-  y_unmatched <- sum(is.na(y_keys)) + sum(y_counts[!names(y_counts) %in% matched_keys])
-  right <- inner + y_unmatched
-
-  # Full join: inner + both unmatched
-
-  full <- inner + x_unmatched + y_unmatched
-
-  list(
-    inner = inner,
-    left = left,
-    right = right,
-    full = full
-  )
+  .predict_rows(.key_counts(x, y, resolved$x, resolved$y, rule))
 }
 
 # =============================================================================
@@ -296,22 +302,22 @@
     )))
   }
 
-  # Integer vs double (usually fine but worth noting for large numbers)
+  # Integer vs double: doubles above 2^53 no longer represent every integer,
+  # so large ids held in the double column may have been rounded
   if ((x_class == "integer" && y_class == "numeric") ||
       (x_class == "numeric" && y_class == "integer")) {
-    # Check for potential precision issues with large integers
-    if (is.numeric(x_col)) {
-      max_val <- max(abs(x_col), na.rm = TRUE)
-      if (!is.na(max_val) && max_val > 2^53) {
-        issues <- c(issues, list(list(
-          type = "precision",
-          severity = "warning",
-          message = sprintf(
-            "Large numeric values in '%s' may lose precision",
-            x_name
-          )
-        )))
-      }
+    double_is_x <- x_class == "numeric"
+    double_col <- if (double_is_x) x_col else y_col
+    max_val <- suppressWarnings(max(abs(double_col), na.rm = TRUE))
+    if (is.finite(max_val) && max_val > 2^53) {
+      issues <- c(issues, list(list(
+        type = "precision",
+        severity = "warning",
+        message = sprintf(
+          "Large numeric values in '%s' may lose precision",
+          if (double_is_x) x_name else y_name
+        )
+      )))
     }
   }
 
@@ -479,6 +485,9 @@
   if (!is.character(x_keys) || !is.character(y_keys)) {
     return(list(has_issues = FALSE, near_matches = data.frame()))
   }
+
+  x_keys <- .valid_strings(x_keys)
+  y_keys <- .valid_strings(y_keys)
 
   # Only look at unmatched keys
   x_unmatched <- setdiff(x_keys, y_keys)

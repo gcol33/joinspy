@@ -71,7 +71,11 @@ join_repair <- function(x, y = NULL, by,
       return(list(col = col, n_changes = 0L, change_types = character(0)))
     }
 
-    original <- col
+    # Strings that are invalid in their encoding cannot be pattern-matched
+    # and are left as they are
+    full <- col
+    valid <- validEnc(full)
+    col <- full[valid]
     change_types <- character(0)
     n_changes <- 0L
 
@@ -119,7 +123,8 @@ join_repair <- function(x, y = NULL, by,
       }
     }
 
-    list(col = col, n_changes = n_changes, change_types = change_types)
+    full[valid] <- col
+    list(col = full, n_changes = n_changes, change_types = change_types)
   }
 
   # Repair x
@@ -241,6 +246,13 @@ suggest_repairs <- function(report) {
       tbl <- if (issue$table == "x") "x" else "y"
       suggestions <- c(suggestions, sprintf(
         '%s[[%s]][%s[[%s]] == ""] <- NA',
+        tbl, col, tbl, col
+      ))
+    } else if (issue$type == "invalid_encoding") {
+      col <- deparse(issue$column)
+      tbl <- if (issue$table == "x") "x" else "y"
+      suggestions <- c(suggestions, sprintf(
+        '# Re-encode from the encoding the data was written in (latin1 assumed here):\n%s[[%s]] <- iconv(%s[[%s]], from = "latin1", to = "UTF-8")',
         tbl, col, tbl, col
       ))
     } else if (issue$type == "encoding") {

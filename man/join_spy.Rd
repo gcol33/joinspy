@@ -4,7 +4,7 @@
 \alias{join_spy}
 \title{Comprehensive Pre-Join Diagnostic Report}
 \usage{
-join_spy(x, y, by, sample = NULL, ...)
+join_spy(x, y, by, sample = NULL, ..., na_matches = c("na", "never"))
 }
 \arguments{
 \item{x}{A data frame (left table in the join).}
@@ -19,6 +19,13 @@ from each table for faster diagnostics on large datasets. Default NULL
 (analyze all rows).}
 
 \item{...}{Reserved for future use.}
+
+\item{na_matches}{How missing keys are treated by the join being diagnosed.
+\code{"na"} (default) matches an \code{NA} key to \code{NA} keys in the other table, as
+\code{merge()}, 'dplyr' joins and 'data.table' joins do by default. \code{"never"}
+treats a key with a missing value in any column as unmatchable, as
+\code{na_matches = "never"} does in 'dplyr' and \code{incomparables = NA} in
+\code{merge()}.}
 }
 \value{
 A \code{JoinReport} object with the following components:
@@ -28,6 +35,7 @@ A \code{JoinReport} object with the following components:
 \item{match_analysis}{Details of which keys will/won't match}
 \item{issues}{List of detected problems (duplicates, whitespace, etc.)}
 \item{expected_rows}{Predicted row counts for each join type}
+\item{na_matches}{The treatment of missing keys the report assumes}
 \item{memory_estimate}{Heuristic estimate of the result size for each join
 type, as human-readable strings}
 }
@@ -48,6 +56,11 @@ row multiplication during joins
 Unicode characters
 \item \strong{NA values}: Missing values in key columns
 }
+
+Keys are compared the way joins compare them: numbers exactly, and with
+\code{na_matches = "na"} a missing key is a key like any other, so it counts
+towards the unique, duplicate and matched keys and towards the expected
+row counts.
 }
 \examples{
 # Create sample data with issues

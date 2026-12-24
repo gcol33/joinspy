@@ -31,6 +31,22 @@
 }
 
 
+#' Resolve the join backend
+#'
+#' @param x Left data frame.
+#' @param y Right data frame.
+#' @param backend Character or NULL. If NULL, auto-detects from input class.
+#' @return Character: "data.table", "dplyr", or "base".
+#' @keywords internal
+.resolve_backend <- function(x, y, backend = NULL) {
+  backend <- backend %||% .detect_backend(x, y)
+  if (!backend %in% c("base", "dplyr", "data.table")) {
+    cli_abort("Unknown backend: {.val {backend}}. Use {.val base}, {.val dplyr}, or {.val data.table}.")
+  }
+  backend
+}
+
+
 #' Perform a join using the appropriate backend
 #'
 #' Single dispatch point for all join operations. Auto-detects the backend
@@ -46,13 +62,10 @@
 #' @return The joined data frame, preserving the input class.
 #' @keywords internal
 .perform_join <- function(x, y, by, type, backend = NULL, ...) {
-  backend <- backend %||% .detect_backend(x, y)
-
-  switch(backend,
+  switch(.resolve_backend(x, y, backend),
     "dplyr"      = .join_dplyr(x, y, by, type, ...),
     "data.table" = .join_data_table(x, y, by, type, ...),
-    "base"       = .join_base(x, y, by, type, ...),
-    cli_abort("Unknown backend: {.val {backend}}. Use {.val base}, {.val dplyr}, or {.val data.table}.")
+    "base"       = .join_base(x, y, by, type, ...)
   )
 }
 

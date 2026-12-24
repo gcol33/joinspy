@@ -4,7 +4,7 @@
 \alias{key_check}
 \title{Quick Key Quality Check}
 \usage{
-key_check(x, y, by, warn = TRUE)
+key_check(x, y, by, warn = TRUE, na_matches = c("na", "never"))
 }
 \arguments{
 \item{x}{A data frame (left table in the join).}
@@ -15,6 +15,10 @@ key_check(x, y, by, warn = TRUE)
 
 \item{warn}{Logical. If \code{TRUE} (default), prints warnings for detected issues.
 Set to \code{FALSE} for silent operation.}
+
+\item{na_matches}{How the join treats missing keys: \code{"na"} (default) matches
+\code{NA} to \code{NA}, \code{"never"} leaves keys with a missing value unmatched. See
+\code{\link[=join_spy]{join_spy()}}.}
 }
 \value{
 Invisibly returns a logical: \code{TRUE} if no issues detected, \code{FALSE} otherwise.

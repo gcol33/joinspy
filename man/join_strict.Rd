@@ -47,6 +47,12 @@ Throws an error if the constraint is violated.
 Performs a join operation that fails if the specified cardinality constraint
 is violated. Use this to catch unexpected many-to-many relationships early.
 }
+\details{
+Duplicates are counted the way the join will match keys. Missing keys match
+each other by default, so two rows with an \code{NA} key are duplicates; they are
+left out when the join is told not to match them (\code{na_matches = "never"}
+for 'dplyr', \code{incomparables = NA} for \code{merge()} and 'data.table').
+}
 \examples{
 orders <- data.frame(id = 1:3, product = c("A", "B", "C"))
 customers <- data.frame(id = 1:3, name = c("Alice", "Bob", "Carol"))

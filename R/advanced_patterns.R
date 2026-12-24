@@ -12,6 +12,9 @@
 #' @param by Column names to join by.
 #' @param threshold Warn if result will exceed this many times the larger input.
 #'   Default 10.
+#' @param na_matches How the join treats missing keys: `"na"` (default) matches
+#'   `NA` to `NA`, `"never"` leaves keys with a missing value unmatched. See
+#'   [join_spy()].
 #'
 #' @return A list with explosion analysis.
 #'
@@ -24,7 +27,9 @@
 #'
 #' @seealso [join_spy()], [join_strict()]
 #' @export
-check_cartesian <- function(x, y, by, threshold = 10) {
+check_cartesian <- function(x, y, by, threshold = 10,
+                            na_matches = c("na", "never")) {
+  na_matches <- match.arg(na_matches)
   .validate_df(x, "x")
   .validate_df(y, "y")
 
@@ -35,18 +40,11 @@ check_cartesian <- function(x, y, by, threshold = 10) {
   .check_cols(x, x_by, "x")
   .check_cols(y, y_by, "y")
 
-  # Get key vectors
-  x_keys <- .make_key(x, x_by)
-  y_keys <- .make_key(y, y_by)
+  # Rows per key in each table
+  key_counts <- .key_counts(x, y, x_by, y_by, .key_rule(na_matches))
+  matched_ids <- which(key_counts$x > 0 & key_counts$y > 0)
 
-  # Count occurrences per key
-  x_counts <- table(x_keys[!is.na(x_keys)])
-  y_counts <- table(y_keys[!is.na(y_keys)])
-
-  # Find matched keys
-  matched_keys <- intersect(names(x_counts), names(y_counts))
-
-  if (length(matched_keys) == 0) {
+  if (length(matched_ids) == 0) {
     cli_alert_success("No matched keys - no Cartesian product risk")
     return(invisible(list(
       has_explosion = FALSE,
@@ -56,8 +54,12 @@ check_cartesian <- function(x, y, by, threshold = 10) {
   }
 
   # Calculate per-key expansion
-  matched_x <- .lookup_counts(x_counts, matched_keys)
-  matched_y <- .lookup_counts(y_counts, matched_keys)
+  matched_keys <- as.character(
+    .make_key(x, x_by)[match(matched_ids, key_counts$index$x)]
+  )
+  matched_keys[is.na(matched_keys)] <- "NA"
+  matched_x <- key_counts$x[matched_ids]
+  matched_y <- key_counts$y[matched_ids]
   expansions <- as.numeric(matched_x) * as.numeric(matched_y)
   names(expansions) <- matched_keys
 
@@ -208,6 +210,9 @@ analyze_join_chain <- function(tables, joins) {
 #' @param x A data frame (left table).
 #' @param y A data frame (right table).
 #' @param by Column names to join by.
+#' @param na_matches How the join treats missing keys: `"na"` (default) matches
+#'   `NA` to `NA`, `"never"` leaves keys with a missing value unmatched. See
+#'   [join_spy()].
 #'
 #' @return Character string: "1:1", "1:n", "n:1", or "n:m".
 #'
@@ -224,7 +229,9 @@ analyze_join_chain <- function(tables, joins) {
 #'
 #' @seealso [join_strict()], [join_spy()]
 #' @export
-detect_cardinality <- function(x, y, by) {
+detect_cardinality <- function(x, y, by, na_matches = c("na", "never")) {
+  na_matches <- match.arg(na_matches)
+  rule <- .key_rule(na_matches)
   .validate_df(x, "x")
   .validate_df(y, "y")
 
@@ -235,8 +242,8 @@ detect_cardinality <- function(x, y, by) {
   .check_cols(x, x_by, "x")
   .check_cols(y, y_by, "y")
 
-  x_summary <- .summarize_keys(x, x_by)
-  y_summary <- .summarize_keys(y, y_by)
+  x_summary <- .summarize_keys(x, x_by, rule)
+  y_summary <- .summarize_keys(y, y_by, rule)
 
   x_has_dups <- x_summary$n_duplicates > 0
   y_has_dups <- y_summary$n_duplicates > 0

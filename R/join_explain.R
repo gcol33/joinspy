@@ -15,6 +15,9 @@
 #' @param type Character. The type of join that was performed. One of
 #'   `"left"`, `"right"`, `"inner"`, `"full"`. If `NULL` (default),
 #'   attempts to infer the join type from row counts.
+#' @param na_matches How the join treats missing keys: `"na"` (default) matches
+#'   `NA` to `NA`, `"never"` leaves keys with a missing value unmatched. See
+#'   [join_spy()].
 #'
 #' @return Invisibly returns a list with explanation details. Prints a
 #'   human-readable explanation.
@@ -30,7 +33,11 @@
 #'
 #' @seealso [join_spy()], [join_diff()]
 #' @export
-join_explain <- function(result, x, y, by, type = NULL) {
+join_explain <- function(result, x, y, by, type = NULL,
+                         na_matches = c("na", "never")) {
+  na_matches <- match.arg(na_matches)
+  rule <- .key_rule(na_matches)
+
   # Validate inputs
   .validate_df(result, "result")
   .validate_df(x, "x")
@@ -49,19 +56,20 @@ join_explain <- function(result, x, y, by, type = NULL) {
   n_y <- nrow(y)
 
   # Get key summaries
-  x_summary <- .summarize_keys(x, x_by)
-  y_summary <- .summarize_keys(y, y_by)
+  x_summary <- .summarize_keys(x, x_by, rule)
+  y_summary <- .summarize_keys(y, y_by, rule)
 
   # Match analysis
-  x_keys <- .make_key(x, x_by)
-  y_keys <- .make_key(y, y_by)
-  match_info <- .analyze_match(x_keys, y_keys, n_x)
+  key_counts <- .key_counts(x, y, x_by, y_by, rule)
+  match_info <- .analyze_match(
+    key_counts, .make_key(x, x_by), .make_key(y, y_by)
+  )
+  predicted <- .predict_rows(key_counts)
 
   # Infer join type from row counts when not supplied; ambiguous or
   # unmatched predictions leave type NULL and all explanations are shown
   inferred <- FALSE
   if (is.null(type)) {
-    predicted <- .predict_row_counts(x, y, by)
     candidates <- names(predicted)[vapply(predicted, function(n) {
       n == n_result
     }, logical(1))]
@@ -129,16 +137,23 @@ join_explain <- function(result, x, y, by, type = NULL) {
     ))
   }
 
-  if (!is.null(type) && type == "inner" && match_info$n_left_only > 0) {
+  n_dropped_left <- n_x - sum(key_counts$x[key_counts$y > 0])
+  if (!is.null(type) && type == "inner" && n_dropped_left > 0) {
     explanations <- c(explanations, sprintf(
       "Inner join dropped %d unmatched left rows",
-      sum(x_keys %in% match_info$left_only_keys)
+      n_dropped_left
     ))
   }
 
   # NAs
   if (x_summary$n_na > 0 || y_summary$n_na > 0) {
-    explanations <- c(explanations, "NA keys do not match (by design)")
+    explanations <- c(explanations, if (na_matches == "never") {
+      "NA keys do not match (na_matches = \"never\")"
+    } else if (x_summary$n_na > 0 && y_summary$n_na > 0) {
+      "Both tables have NA keys - an NA key matches NA keys in the other table"
+    } else {
+      "One table has NA keys - an NA key matches only another NA key"
+    })
   }
 
   if (length(explanations) == 0) {

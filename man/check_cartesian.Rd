@@ -4,7 +4,7 @@
 \alias{check_cartesian}
 \title{Detect Potential Cartesian Product}
 \usage{
-check_cartesian(x, y, by, threshold = 10)
+check_cartesian(x, y, by, threshold = 10, na_matches = c("na", "never"))
 }
 \arguments{
 \item{x}{A data frame (left table).}
@@ -15,6 +15,10 @@ check_cartesian(x, y, by, threshold = 10)
 
 \item{threshold}{Warn if result will exceed this many times the larger input.
 Default 10.}
+
+\item{na_matches}{How the join treats missing keys: \code{"na"} (default) matches
+\code{NA} to \code{NA}, \code{"never"} leaves keys with a missing value unmatched. See
+\code{\link[=join_spy]{join_spy()}}.}
 }
 \value{
 A list with explosion analysis.

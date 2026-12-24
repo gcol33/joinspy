@@ -24,7 +24,10 @@ diagnostics afterward.}
 data.table, tibble inputs use dplyr, otherwise base R \code{merge()}.
 Explicit values: \code{"base"}, \code{"dplyr"}, \code{"data.table"}.}
 
-\item{...}{Additional arguments passed to the underlying join function.}
+\item{...}{Additional arguments passed to the underlying join function.
+Arguments that change which keys match (\code{na_matches} for 'dplyr',
+\code{incomparables} for \code{merge()} and 'data.table') are taken into account
+by the diagnostic report.}
 }
 \value{
 The joined data frame with a \code{"join_report"} attribute containing

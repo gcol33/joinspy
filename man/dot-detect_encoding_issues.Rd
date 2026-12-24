@@ -12,13 +12,15 @@
 \value{
 A list with:
 \describe{
-\item{has_issues}{Logical indicating if encoding issues found}
+\item{has_issues}{Logical indicating if any encoding issue was found}
 \item{mixed_encoding}{Logical if multiple encodings detected}
 \item{invisible_chars}{Indices of values with invisible Unicode}
-\item{affected_values}{Values with encoding issues}
+\item{affected_values}{Values with invisible Unicode}
+\item{invalid}{Indices of values that are not valid in their encoding}
 }
 }
 \description{
-Checks for encoding inconsistencies and invisible Unicode characters.
+Checks for encoding inconsistencies, invisible Unicode characters and
+strings that are not valid in their declared encoding.
 }
 \keyword{internal}

@@ -95,9 +95,14 @@ test_that(".summarize_keys counts correctly", {
   result <- joinspy:::.summarize_keys(df, "id")
 
   expect_equal(result$n_rows, 5)
-  expect_equal(result$n_unique, 3)  # 1, 2, 3
+  expect_equal(result$n_unique, 4)  # 1, 2, 3, NA
   expect_equal(result$n_duplicates, 1)  # only 2 is duplicated
   expect_equal(result$n_na, 1)
+
+  never <- joinspy:::.summarize_keys(df, "id", joinspy:::.key_rule("never"))
+  expect_equal(never$n_unique, 3)  # 1, 2, 3
+  expect_equal(never$n_duplicates, 1)
+  expect_equal(never$n_na, 1)
 })
 
 test_that(".summarize_keys handles multi-column keys", {
@@ -115,14 +120,19 @@ test_that(".summarize_keys handles multi-column keys", {
 })
 
 test_that(".analyze_match computes overlap correctly", {
-  x_keys <- c(1, 2, 3)
-  y_keys <- c(2, 3, 4)
+  x <- data.frame(id = c(1, 2, 3))
+  y <- data.frame(id = c(2, 3, 4))
 
-  result <- joinspy:::.analyze_match(x_keys, y_keys, 3)
+  result <- joinspy:::.analyze_match(
+    joinspy:::.key_counts(x, y, "id"), x$id, y$id
+  )
 
   expect_equal(result$n_matched, 2)
   expect_equal(result$n_left_only, 1)
   expect_equal(result$n_right_only, 1)
+  expect_equal(result$matched_keys, c(2, 3))
+  expect_equal(result$left_only_keys, 1)
+  expect_equal(result$right_only_keys, 4)
 })
 
 test_that(".predict_row_counts handles 1:1 correctly", {

@@ -44,8 +44,10 @@ last_report <- function() {
 #' @return Joined data frame with report attribute.
 #' @keywords internal
 .join_spy_impl <- function(x, y, by, type, verbose, .quiet = FALSE, backend = NULL, ...) {
-  # Get diagnostic report first
-  report <- join_spy(x, y, by)
+  # Get diagnostic report first, under the matching rule of the join that
+  # will run
+  backend <- .resolve_backend(x, y, backend)
+  report <- .join_report(x, y, by, rule = .join_key_rule(backend, by, list(...)))
 
   # Store for deferred access
   .joinspy_env$last_report <- report
@@ -110,6 +112,9 @@ last_report <- function() {
 #'   data.table, tibble inputs use dplyr, otherwise base R `merge()`.
 #'   Explicit values: `"base"`, `"dplyr"`, `"data.table"`.
 #' @param ... Additional arguments passed to the underlying join function.
+#'   Arguments that change which keys match (`na_matches` for 'dplyr',
+#'   `incomparables` for `merge()` and 'data.table') are taken into account
+#'   by the diagnostic report.
 #'
 #' @return The joined data frame with a `"join_report"` attribute containing
 #'   the diagnostic information.

@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils-keys.R
 \name{.make_key}
 \alias{.make_key}
-\title{Build a single key vector from one or more columns}
+\title{Build a single vector of key values from one or more columns}
 \usage{
 .make_key(data, cols)
 }
@@ -12,11 +12,11 @@
 \item{cols}{Column name(s) forming the key.}
 }
 \value{
-A vector of keys, \code{NA} where any component is \code{NA}.
+A vector with one key value per row.
 }
 \description{
-For composite keys, components are pasted with a unit-separator. A row is
-marked \code{NA} whenever any of its key components is \code{NA}, matching how joins
-treat a missing key component as non-matching.
+A single key column is returned as it is. For composite keys the components
+are pasted with a unit separator. The result names and displays keys; keys
+are compared through \code{\link[=.key_index]{.key_index()}}.
 }
 \keyword{internal}

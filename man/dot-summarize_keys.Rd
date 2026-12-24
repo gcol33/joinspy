@@ -4,15 +4,19 @@
 \alias{.summarize_keys}
 \title{Summarize Key Column}
 \usage{
-.summarize_keys(data, by)
+.summarize_keys(data, by, rule = .key_rule())
 }
 \arguments{
 \item{data}{A data frame.}
 
 \item{by}{Column name(s) to summarize.}
+
+\item{rule}{Matching rule, see \code{\link[=.key_rule]{.key_rule()}}. Keys that cannot match are
+left out of the unique and duplicate counts.}
 }
 \value{
-A list with summary statistics.
+A list with summary statistics. \code{n_na} counts the rows with a
+missing value in any key column.
 }
 \description{
 Creates a summary of a key column or composite key.

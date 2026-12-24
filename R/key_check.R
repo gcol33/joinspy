@@ -13,6 +13,9 @@
 #' @param by A character vector of column names to join by.
 #' @param warn Logical. If `TRUE` (default), prints warnings for detected issues.
 #'   Set to `FALSE` for silent operation.
+#' @param na_matches How the join treats missing keys: `"na"` (default) matches
+#'   `NA` to `NA`, `"never"` leaves keys with a missing value unmatched. See
+#'   [join_spy()].
 #'
 #' @return Invisibly returns a logical: `TRUE` if no issues detected, `FALSE` otherwise.
 #'   Also prints a brief status message unless `warn = FALSE`.
@@ -29,7 +32,10 @@
 #'
 #' @seealso [join_spy()], [key_duplicates()]
 #' @export
-key_check <- function(x, y, by, warn = TRUE) {
+key_check <- function(x, y, by, warn = TRUE, na_matches = c("na", "never")) {
+  na_matches <- match.arg(na_matches)
+  rule <- .key_rule(na_matches)
+
   # Validate inputs
   .validate_df(x, "x")
   .validate_df(y, "y")
@@ -46,8 +52,8 @@ key_check <- function(x, y, by, warn = TRUE) {
   issues <- character(0)
 
   # Get key summaries
-  x_summary <- .summarize_keys(x, x_by)
-  y_summary <- .summarize_keys(y, y_by)
+  x_summary <- .summarize_keys(x, x_by, rule)
+  y_summary <- .summarize_keys(y, y_by, rule)
 
   # Check for duplicates
 
@@ -126,7 +132,9 @@ key_check <- function(x, y, by, warn = TRUE) {
 #'
 #' Identifies rows with duplicate values in the specified key columns.
 #' Returns a data frame containing only the rows with duplicated keys,
-#' along with a count of occurrences.
+#' along with a count of occurrences. Missing values count as key values, as
+#' they do in `duplicated()` and in joins: two rows with an `NA` key are
+#' duplicates of each other.
 #'
 #' @param data A data frame.
 #' @param by A character vector of column names to check for duplicates.
@@ -163,27 +171,23 @@ key_duplicates <- function(data, by, keep = c("all", "first", "last")) {
   # Check columns exist
   .check_cols(data, by)
 
-  # Build the key (composite keys are NA when any component is NA)
-  keys <- .make_key(data, by)
+  # Count the rows of each key; a missing value is a key value like any other
+  ids <- .key_index(data, NULL, by)$x
+  n_per_row <- tabulate(ids)[ids]
+  is_dup <- n_per_row > 1
 
-  # Find duplicated keys (count occurrences)
-  key_counts <- table(keys)
-  dup_keys <- names(key_counts[key_counts > 1])
-
-  if (length(dup_keys) == 0) {
+  if (!any(is_dup)) {
     # Return empty data frame with same structure plus .n_duplicates
     result <- data[0, , drop = FALSE]
     result$.n_duplicates <- integer(0)
     return(result)
   }
 
-  # Find rows with duplicate keys
-  is_dup <- as.character(keys) %in% dup_keys
   dup_data <- data[is_dup, , drop = FALSE]
-  dup_keys_vec <- keys[is_dup]
+  dup_keys_vec <- ids[is_dup]
 
   # Add count column
-  dup_data$.n_duplicates <- .lookup_counts(key_counts, dup_keys_vec)
+  dup_data$.n_duplicates <- n_per_row[is_dup]
 
   # Handle keep argument
   if (keep == "all") {

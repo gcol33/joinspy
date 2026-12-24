@@ -40,13 +40,16 @@ test_that("composite keys are NA when any component is NA (#3)", {
   expect_equal(s$n_na, 1)
 })
 
-test_that("composite key NA rows do not match across tables (#3)", {
+test_that("composite key NA rows do not match when NA never matches (#3)", {
   x <- data.frame(k1 = c("a", "b"), k2 = c("x", NA), stringsAsFactors = FALSE)
   y <- data.frame(k1 = c("a", "b"), k2 = c("x", NA),
                   name = c("A", "B"), stringsAsFactors = FALSE)
   # Only (a, x) matches; the (b, NA) rows must not match each other
-  pred <- joinspy:::.predict_row_counts(x, y, c("k1", "k2"))
+  pred <- joinspy:::.predict_row_counts(
+    x, y, c("k1", "k2"), joinspy:::.key_rule("never")
+  )
   expect_equal(pred$inner, 1)
+  expect_equal(join_spy(x, y, c("k1", "k2"), na_matches = "never")$expected_rows$inner, 1)
 })
 
 test_that("predicted row counts stay numeric, not coerced to integer (#4)", {
@@ -167,4 +170,270 @@ test_that("row-count prediction is vectorised over keys", {
   elapsed <- system.time(pred <- joinspy:::.predict_row_counts(x, y, "id"))[["elapsed"]]
   expect_equal(pred$inner, n)
   expect_lt(elapsed, 10)
+})
+
+# -----------------------------------------------------------------------------
+# Predictions follow the join that runs
+# -----------------------------------------------------------------------------
+
+join_types <- c("inner", "left", "right", "full")
+
+expect_prediction_matches_backends <- function(x, y, by, ...) {
+  backends <- "base"
+  if (requireNamespace("dplyr", quietly = TRUE)) backends <- c(backends, "dplyr")
+  if (requireNamespace("data.table", quietly = TRUE)) {
+    backends <- c(backends, "data.table")
+  }
+  for (backend in backends) {
+    for (type in join_types) {
+      res <- joinspy:::.join_spy_impl(
+        x, y, by, type = type, verbose = FALSE, backend = backend, ...
+      )
+      expect_equal(
+        attr(res, "join_report")$expected_rows[[type]], nrow(res),
+        info = paste(backend, type)
+      )
+    }
+  }
+}
+
+test_that("NA keys match NA keys in the predicted row counts, as in the join", {
+  x <- data.frame(id = c(1, NA), v = 1:2)
+  y <- data.frame(id = c(NA, NA, 1), w = 1:3)
+
+  report <- join_spy(x, y, by = "id")
+  expect_equal(report$expected_rows, list(inner = 3, left = 3, right = 3, full = 3))
+  expect_equal(report$na_matches, "na")
+  expect_equal(report$x_summary$n_na, 1)
+  expect_equal(report$y_summary$n_na, 2)
+  expect_equal(report$y_summary$n_duplicates, 1)
+  expect_equal(report$match_analysis$n_matched, 2)
+  na_msgs <- vapply(
+    Filter(function(i) i$type == "na", report$issues),
+    function(i) i$message, character(1)
+  )
+  expect_length(na_msgs, 2)
+  expect_false(any(grepl("will not match", na_msgs)))
+
+  expect_prediction_matches_backends(x, y, "id")
+})
+
+test_that("composite keys with NA components are predicted as the join runs", {
+  x <- data.frame(k1 = c("a", "b", "c"), k2 = c("x", NA, NA),
+                  stringsAsFactors = FALSE)
+  y <- data.frame(k1 = c("a", "b", "d"), k2 = c("x", NA, NA), n = 1:3,
+                  stringsAsFactors = FALSE)
+  expect_equal(
+    join_spy(x, y, by = c("k1", "k2"))$expected_rows,
+    list(inner = 2, left = 3, right = 3, full = 4)
+  )
+  expect_prediction_matches_backends(x, y, c("k1", "k2"))
+})
+
+test_that("na_matches = 'never' keeps NA keys unmatched", {
+  x <- data.frame(id = c(1, NA), v = 1:2)
+  y <- data.frame(id = c(NA, NA, 1), w = 1:3)
+
+  report <- join_spy(x, y, by = "id", na_matches = "never")
+  expect_equal(report$expected_rows, list(inner = 1, left = 2, right = 3, full = 4))
+  expect_equal(report$na_matches, "never")
+  expect_equal(report$y_summary$n_duplicates, 0)
+  expect_true(all(grepl(
+    "will not match",
+    vapply(Filter(function(i) i$type == "na", report$issues),
+           function(i) i$message, character(1))
+  )))
+  expect_error(join_spy(x, y, by = "id", na_matches = "sometimes"))
+})
+
+test_that("wrappers predict under the NA arguments passed to the backend", {
+  x <- data.frame(id = c(1, NA, NaN), v = 1:3)
+  y <- data.frame(id = c(NA, NA, 1, NaN), w = 1:4)
+
+  for (type in join_types) {
+    base <- joinspy:::.join_spy_impl(x, y, "id", type, verbose = FALSE,
+                                     backend = "base", incomparables = NA)
+    expect_equal(attr(base, "join_report")$expected_rows[[type]], nrow(base),
+                 info = paste("base", type))
+    expect_equal(attr(base, "join_report")$na_matches, "never")
+  }
+
+  skip_if_not_installed("dplyr")
+  for (type in join_types) {
+    res <- joinspy:::.join_spy_impl(x, y, "id", type, verbose = FALSE,
+                                    backend = "dplyr", na_matches = "never")
+    expect_equal(attr(res, "join_report")$expected_rows[[type]], nrow(res),
+                 info = paste("dplyr", type))
+  }
+
+  skip_if_not_installed("data.table")
+  for (type in join_types) {
+    res <- joinspy:::.join_spy_impl(x, y, "id", type, verbose = FALSE,
+                                    backend = "data.table", incomparables = NA)
+    expect_equal(attr(res, "join_report")$expected_rows[[type]], nrow(res),
+                 info = paste("data.table", type))
+  }
+})
+
+test_that("the verbose wrapper reports the row count as expected with NA keys", {
+  x <- data.frame(id = c(1, NA), v = 1:2)
+  y <- data.frame(id = c(NA, NA, 1), w = 1:3)
+  out <- cli::ansi_strip(capture.output(
+    res <- left_join_spy(x, y, by = "id"), type = "message"
+  ))
+  expect_equal(nrow(res), 3)
+  expect_true(any(grepl("3 rows (as expected)", out, fixed = TRUE)))
+})
+
+test_that("NA keys count as duplicates for cardinality, as the join pairs them", {
+  x <- data.frame(id = c(1, NA, NA), v = 1:3)
+  y <- data.frame(id = c(1, NA), w = 1:2)
+
+  expect_equal(suppressMessages(detect_cardinality(x, y, "id")), "n:1")
+  expect_equal(
+    suppressMessages(detect_cardinality(x, y, "id", na_matches = "never")), "1:1"
+  )
+  expect_error(join_strict(x, y, by = "id", expect = "1:1"), "Cardinality")
+  expect_equal(nrow(join_strict(x, y, by = "id", expect = "n:1")), 3)
+  res <- join_strict(x, y, by = "id", expect = "1:1", incomparables = NA)
+  expect_equal(nrow(res), 3)
+  expect_equal(sum(is.na(res$w)), 2)
+
+  dups <- key_duplicates(x, "id")
+  expect_equal(nrow(dups), 2)
+  expect_equal(dups$.n_duplicates, c(2L, 2L))
+
+  cart <- suppressMessages(check_cartesian(x, y, "id"))
+  expect_equal(cart$total_inner, 3)
+  expect_equal(suppressMessages(check_cartesian(x, y, "id", na_matches = "never"))$total_inner, 1)
+})
+
+test_that("join_explain describes NA keys under the matching rule", {
+  x <- data.frame(id = c(1, NA), v = 1:2)
+  y <- data.frame(id = c(NA, NA, 1), w = 1:3)
+  explain <- function(...) {
+    cli::ansi_strip(capture.output(
+      join_explain(merge(x, y, by = "id", ...), x, y, by = "id", ...),
+      type = "message"
+    ))
+  }
+  out <- cli::ansi_strip(capture.output(
+    res <- join_explain(merge(x, y, by = "id"), x, y, by = "id"),
+    type = "message"
+  ))
+  expect_true(any(grepl("an NA key matches NA keys in the other table", out, fixed = TRUE)))
+  expect_true(any(grepl("inferred from row counts", out, fixed = TRUE)) ||
+                res$n_result == 3)
+  expect_false(any(grepl("do not match", out, fixed = TRUE)))
+
+  out_never <- cli::ansi_strip(capture.output(
+    join_explain(merge(x, y, by = "id", incomparables = NA), x, y, by = "id",
+                 type = "inner", na_matches = "never"),
+    type = "message"
+  ))
+  expect_true(any(grepl("NA keys do not match", out_never, fixed = TRUE)))
+  expect_true(any(grepl("Inner join dropped 1 unmatched left rows", out_never, fixed = TRUE)))
+})
+
+test_that("double keys are compared exactly, as the join compares them", {
+  x <- data.frame(id = 0.1 + 0.2, a = 1)
+  y <- data.frame(id = 0.3, b = 1)
+  report <- join_spy(x, y, by = "id")
+  expect_equal(report$expected_rows, list(inner = 0, left = 1, right = 1, full = 2))
+  expect_equal(report$match_analysis$n_matched, 0)
+  expect_prediction_matches_backends(x, y, "id")
+
+  within <- data.frame(id = c(0.1 + 0.2, 0.3, 0.3))
+  s <- joinspy:::.summarize_keys(within, "id")
+  expect_equal(s$n_unique, 2)
+  expect_equal(s$n_duplicates, 1)
+  expect_equal(s$n_duplicate_rows, 2)
+  expect_equal(nrow(key_duplicates(within, "id")), 2)
+})
+
+test_that("composite keys in merge() are predicted on their character form", {
+  x <- data.frame(id = 0.1 + 0.2, g = "a", stringsAsFactors = FALSE)
+  y <- data.frame(id = 0.3, g = "a", b = 1, stringsAsFactors = FALSE)
+  expect_prediction_matches_backends(x, y, c("id", "g"))
+
+  xn <- data.frame(k1 = "b", k2 = "NA", stringsAsFactors = FALSE)
+  yn <- data.frame(k1 = "b", k2 = NA_character_, n = 1, stringsAsFactors = FALSE)
+  expect_prediction_matches_backends(xn, yn, c("k1", "k2"))
+
+  xi <- data.frame(id = 100000L, g = "a", stringsAsFactors = FALSE)
+  yi <- data.frame(id = 1e5, g = "a", b = 1, stringsAsFactors = FALSE)
+  expect_prediction_matches_backends(xi, yi, c("id", "g"))
+})
+
+test_that("keys of mixed integer, double and factor types follow the join", {
+  expect_prediction_matches_backends(
+    data.frame(id = c(1L, 2L, NA)), data.frame(id = c(2, 3, NA, NA), w = 1:4), "id"
+  )
+  x <- data.frame(id = factor(c("a", "b", NA)), stringsAsFactors = FALSE)
+  y <- data.frame(id = factor(c("b", "c", NA), levels = c("c", "b")), w = 1:3)
+  expect_equal(join_spy(x, y, "id")$expected_rows,
+               list(inner = 2, left = 3, right = 3, full = 4))
+  expect_equal(nrow(merge(x, y, by = "id", all = TRUE)), 4)
+  expect_prediction_matches_backends(
+    data.frame(a = 1:3), data.frame(b = c(3, 3, 4), w = 1:3), c(a = "b")
+  )
+})
+
+test_that("keys that are invalid in their encoding are reported, not fatal", {
+  x <- data.frame(id = c("a\xff", "b ", "C"), v = 1:3, stringsAsFactors = FALSE)
+  y <- data.frame(id = c("a\xff", "b", "c"), w = 1:3, stringsAsFactors = FALSE)
+
+  expect_no_warning(report <- join_spy(x, y, by = "id"))
+  types <- vapply(report$issues, function(i) i$type, character(1))
+  expect_equal(sum(types == "invalid_encoding"), 2)
+  invalid_x <- Filter(function(i) i$type == "invalid_encoding" && i$table == "x",
+                      report$issues)[[1]]
+  expect_equal(invalid_x$details, 1L)
+  expect_match(invalid_x$message, "1 value(s) that are not valid", fixed = TRUE)
+  # the valid values are still checked
+  expect_true(all(c("whitespace", "case_mismatch") %in% types))
+  expect_equal(report$expected_rows$inner, nrow(merge(x, y, by = "id")))
+  expect_no_error(capture.output(print(report), type = "message"))
+
+  expect_no_warning(ok <- key_check(x, y, by = "id", warn = FALSE))
+  expect_false(ok)
+
+  expect_no_warning(repaired <- suppressMessages(join_repair(x, by = "id")))
+  expect_identical(repaired$id[1], x$id[1])
+  expect_equal(repaired$id[2:3], c("b", "C"))
+  expect_no_warning(
+    lowered <- suppressMessages(join_repair(x, by = "id", standardize_case = "lower"))
+  )
+  expect_equal(lowered$id[2:3], c("b", "c"))
+
+  sugg <- suppressMessages(suggest_repairs(report))
+  expect_true(any(grepl("iconv", sugg, fixed = TRUE)))
+  for (s in sugg) expect_silent(parse(text = s))
+
+  enc <- joinspy:::.detect_encoding_issues(c("ok", "a\xff"))
+  expect_true(enc$has_issues)
+  expect_equal(enc$invalid, 2L)
+  expect_false(joinspy:::.detect_encoding_issues(c("ok", NA))$has_issues)
+})
+
+test_that("integer vs double precision is checked on whichever side is double", {
+  big <- c(1, 2, 2^60)
+  right <- joinspy:::.detect_type_mismatch(1:3, big, "a", "b")
+  expect_true(right$has_issues)
+  expect_equal(right$issues[[1]]$type, "precision")
+  expect_match(right$issues[[1]]$message, "'b'", fixed = TRUE)
+
+  left <- joinspy:::.detect_type_mismatch(big, 1:3, "a", "b")
+  expect_match(left$issues[[1]]$message, "'a'", fixed = TRUE)
+
+  expect_false(joinspy:::.detect_type_mismatch(1:3, c(1, 2, 3), "a", "b")$has_issues)
+  expect_no_warning(
+    empty <- joinspy:::.detect_type_mismatch(integer(0), numeric(0), "a", "b")
+  )
+  expect_false(empty$has_issues)
+  expect_false(joinspy:::.detect_type_mismatch(1:2, c(NA_real_, Inf), "a", "b")$has_issues)
+
+  report <- join_spy(data.frame(id = 1:3), data.frame(id = big), by = "id")
+  prec <- Filter(function(i) i$type == "precision", report$issues)
+  expect_length(prec, 1)
 })

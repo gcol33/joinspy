@@ -4,7 +4,7 @@
 \alias{.predict_row_counts}
 \title{Predict Row Counts for Different Join Types}
 \usage{
-.predict_row_counts(x, y, by)
+.predict_row_counts(x, y, by, rule = .key_rule())
 }
 \arguments{
 \item{x}{A data frame (left table).}
@@ -12,11 +12,13 @@
 \item{y}{A data frame (right table).}
 
 \item{by}{Column names to join by.}
+
+\item{rule}{Matching rule, see \code{\link[=.key_rule]{.key_rule()}}.}
 }
 \value{
 A list with predicted row counts.
 }
 \description{
-Estimates the number of rows that will result from different join types.
+Computes the number of rows that will result from different join types.
 }
 \keyword{internal}

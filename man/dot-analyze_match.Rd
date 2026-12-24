@@ -4,14 +4,14 @@
 \alias{.analyze_match}
 \title{Analyze Match Between Two Key Sets}
 \usage{
-.analyze_match(x_keys, y_keys, x_n_rows)
+.analyze_match(counts, x_keys, y_keys)
 }
 \arguments{
-\item{x_keys}{Vector of keys from left table (NA removed).}
+\item{counts}{Per-key row counts of both tables, from \code{\link[=.key_counts]{.key_counts()}}.}
 
-\item{y_keys}{Vector of keys from right table (NA removed).}
+\item{x_keys}{Key value per row of the left table, from \code{\link[=.make_key]{.make_key()}}.}
 
-\item{x_n_rows}{Total rows in left table.}
+\item{y_keys}{Key value per row of the right table.}
 }
 \value{
 A list with match analysis.

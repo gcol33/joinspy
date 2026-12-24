@@ -25,6 +25,12 @@
 #'   (default), auto-detects from input class. See [left_join_spy()] for details.
 #' @param ... Additional arguments passed to the underlying join function.
 #'
+#' @details
+#' Duplicates are counted the way the join will match keys. Missing keys match
+#' each other by default, so two rows with an `NA` key are duplicates; they are
+#' left out when the join is told not to match them (`na_matches = "never"`
+#' for 'dplyr', `incomparables = NA` for `merge()` and 'data.table').
+#'
 #' @return The joined data frame if the cardinality constraint is satisfied.
 #'   Throws an error if the constraint is violated.
 #'
@@ -60,9 +66,12 @@ join_strict <- function(x, y, by, type = c("left", "right", "inner", "full"),
   .check_cols(x, x_by, "x")
   .check_cols(y, y_by, "y")
 
-  # Get key summaries to check cardinality
-  x_summary <- .summarize_keys(x, x_by)
-  y_summary <- .summarize_keys(y, y_by)
+  # Get key summaries to check cardinality, under the matching rule of the
+  # join that will run
+  backend <- .resolve_backend(x, y, backend)
+  rule <- .join_key_rule(backend, by, list(...))
+  x_summary <- .summarize_keys(x, x_by, rule)
+  y_summary <- .summarize_keys(y, y_by, rule)
 
   x_has_dups <- x_summary$n_duplicates > 0
   y_has_dups <- y_summary$n_duplicates > 0

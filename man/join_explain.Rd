@@ -4,7 +4,7 @@
 \alias{join_explain}
 \title{Explain Row Count Changes After a Join}
 \usage{
-join_explain(result, x, y, by, type = NULL)
+join_explain(result, x, y, by, type = NULL, na_matches = c("na", "never"))
 }
 \arguments{
 \item{result}{The result of a join operation.}
@@ -18,6 +18,10 @@ join_explain(result, x, y, by, type = NULL)
 \item{type}{Character. The type of join that was performed. One of
 \code{"left"}, \code{"right"}, \code{"inner"}, \code{"full"}. If \code{NULL} (default),
 attempts to infer the join type from row counts.}
+
+\item{na_matches}{How the join treats missing keys: \code{"na"} (default) matches
+\code{NA} to \code{NA}, \code{"never"} leaves keys with a missing value unmatched. See
+\code{\link[=join_spy]{join_spy()}}.}
 }
 \value{
 Invisibly returns a list with explanation details. Prints a
