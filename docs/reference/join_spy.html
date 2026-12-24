@@ -76,7 +76,7 @@ and detected problems.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">join_spy</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="va">by</span>, sample <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">join_spy</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="va">by</span>, sample <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span>, na_matches <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"na"</span>, <span class="st">"never"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -105,6 +105,15 @@ from each table for faster diagnostics on large datasets. Default NULL
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Reserved for future use.</p></dd>
 
+
+<dt id="arg-na-matches">na_matches<a class="anchor" aria-label="anchor" href="#arg-na-matches"></a></dt>
+<dd><p>How missing keys are treated by the join being diagnosed.
+<code>"na"</code> (default) matches an <code>NA</code> key to <code>NA</code> keys in the other table, as
+<code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code>, 'dplyr' joins and 'data.table' joins do by default. <code>"never"</code>
+treats a key with a missing value in any column as unmatchable, as
+<code>na_matches = "never"</code> does in 'dplyr' and <code>incomparables = NA</code> in
+<code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -123,6 +132,9 @@ from each table for faster diagnostics on large datasets. Default NULL
 <dt>expected_rows</dt>
 <dd><p>Predicted row counts for each join type</p></dd>
 
+<dt>na_matches</dt>
+<dd><p>The treatment of missing keys the report assumes</p></dd>
+
 <dt>memory_estimate</dt>
 <dd><p>Heuristic estimate of the result size for each join
 type, as human-readable strings</p></dd>
@@ -138,7 +150,11 @@ row multiplication during joins</p></li>
 <li><p><strong>Encoding issues</strong>: Different character encodings or invisible
 Unicode characters</p></li>
 <li><p><strong>NA values</strong>: Missing values in key columns</p></li>
-</ul></div>
+</ul><p>Keys are compared the way joins compare them: numbers exactly, and with
+<code>na_matches = "na"</code> a missing key is a key like any other, so it counts
+towards the unique, duplicate and matched keys and towards the expected
+row counts.</p>
+    </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="key_check.html">key_check()</a></code>, <code><a href="join_explain.html">join_explain()</a></code>, <code><a href="join_strict.html">join_strict()</a></code></p></div>

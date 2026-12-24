@@ -64,6 +64,22 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="joinspy-development-version">joinspy (development version)<a class="anchor" aria-label="anchor" href="#joinspy-development-version"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<ul><li>Predicted row counts now treat <code>NA</code> keys as the join does. <code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code>, dplyr and data.table all match an <code>NA</code> key to <code>NA</code> keys in the other table by default; <code><a href="../reference/join_spy.html">join_spy()</a></code> predicted the counts as if they never matched, and the wrappers then reported a result that differed from the expectation. Unique, duplicate and matched key counts, <code><a href="../reference/key_duplicates.html">key_duplicates()</a></code>, <code><a href="../reference/detect_cardinality.html">detect_cardinality()</a></code>, <code><a href="../reference/check_cartesian.html">check_cartesian()</a></code>, <code><a href="../reference/join_strict.html">join_strict()</a></code> and <code><a href="../reference/join_explain.html">join_explain()</a></code> follow the same rule. For composite keys, a missing component no longer makes the whole key missing: <code>("b", NA)</code> and <code>("c", NA)</code> are different keys.</li>
+<li>Numeric keys are compared exactly in the predictions. They were compared through their 15-significant-digit labels, so <code>0.1 + 0.2</code> and <code>0.3</code> counted as one key although no join matches them.</li>
+<li>Key strings that are not valid in their encoding no longer abort <code><a href="../reference/join_spy.html">join_spy()</a></code>, <code><a href="../reference/key_check.html">key_check()</a></code> and <code><a href="../reference/join_repair.html">join_repair()</a></code> with “invalid multibyte string”. They are reported as an <code>invalid_encoding</code> issue, and the other string checks run on the valid values.</li>
+<li>The integer-versus-double precision check looks at the double column on either side; it only looked at the left one.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="improvements-development-version">Improvements<a class="anchor" aria-label="anchor" href="#improvements-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/join_spy.html">join_spy()</a></code>, <code><a href="../reference/key_check.html">key_check()</a></code>, <code><a href="../reference/join_explain.html">join_explain()</a></code>, <code><a href="../reference/detect_cardinality.html">detect_cardinality()</a></code> and <code><a href="../reference/check_cartesian.html">check_cartesian()</a></code> gain <code>na_matches = c("na", "never")</code> to diagnose a join that leaves missing keys unmatched. The report records the choice in <code>na_matches</code>.</li>
+<li>The <code>*_join_spy()</code> wrappers and <code><a href="../reference/join_strict.html">join_strict()</a></code> read the arguments passed on to the join (<code>na_matches</code> for dplyr, <code>incomparables</code> for <code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code> and data.table) and the backend in use, so the report describes the join that runs.</li>
+</ul></div>
+</div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.8.3" id="joinspy-083">joinspy 0.8.3<a class="anchor" aria-label="anchor" href="#joinspy-083"></a></h2><p class="text-muted">CRAN release: 2026-06-13</p>
 <div class="section level3">
 <h3 id="bug-fixes-0-8-3">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-8-3"></a></h3>

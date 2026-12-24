@@ -107,7 +107,10 @@ Explicit values: <code>"base"</code>, <code>"dplyr"</code>, <code>"data.table"</
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional arguments passed to the underlying join function.</p></dd>
+<dd><p>Additional arguments passed to the underlying join function.
+Arguments that change which keys match (<code>na_matches</code> for 'dplyr',
+<code>incomparables</code> for <code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code> and 'data.table') are taken into account
+by the diagnostic report.</p></dd>
 
 </dl></div>
     <div class="section level2">

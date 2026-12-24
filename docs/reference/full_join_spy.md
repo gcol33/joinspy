@@ -43,7 +43,10 @@ full_join_spy(x, y, by, verbose = TRUE, .quiet = FALSE, backend = NULL, ...)
 
 - ...:
 
-  Additional arguments passed to the underlying join function.
+  Additional arguments passed to the underlying join function. Arguments
+  that change which keys match (`na_matches` for 'dplyr',
+  `incomparables` for [`merge()`](https://rdrr.io/r/base/merge.html) and
+  'data.table') are taken into account by the diagnostic report.
 
 ## Value
 

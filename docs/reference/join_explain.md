@@ -7,7 +7,7 @@ the difference.
 ## Usage
 
 ``` r
-join_explain(result, x, y, by, type = NULL)
+join_explain(result, x, y, by, type = NULL, na_matches = c("na", "never"))
 ```
 
 ## Arguments
@@ -33,6 +33,12 @@ join_explain(result, x, y, by, type = NULL)
   Character. The type of join that was performed. One of `"left"`,
   `"right"`, `"inner"`, `"full"`. If `NULL` (default), attempts to infer
   the join type from row counts.
+
+- na_matches:
+
+  How the join treats missing keys: `"na"` (default) matches `NA` to
+  `NA`, `"never"` leaves keys with a missing value unmatched. See
+  [`join_spy()`](https://gillescolling.com/joinspy/reference/join_spy.md).
 
 ## Value
 

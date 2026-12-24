@@ -532,31 +532,31 @@ inner_join_spy(na_left, na_right, by = "code",
 Two rows on every backend; the NA-to-NA pair survives the inner join.
 The data.table output also shows its key sort placing the NA row first.
 
-joinspy’s row predictions take the opposite stance.
 [`join_spy()`](https://gillescolling.com/joinspy/reference/join_spy.md)
-counts NA keys separately, reports them as an issue, and predicts row
-counts as if they match nothing:
+predicts the same thing. It counts the rows with an NA key, reports them
+as an issue, and treats NA as a key that matches NA in the other table:
 
 ``` r
 
 report <- join_spy(na_left, na_right, by = "code")
 report$expected_rows$inner
-#> [1] 1
+#> [1] 2
 ```
 
-The predicted inner join has 1 row; the engines return 2. In a verbose
-wrapper call this surfaces as a `Result: 2 rows (expected 1)` flag,
-which is exactly the discrepancy the wrapper exists to catch, since
-NA-on-NA matches are a classic source of phantom rows. To make the
-engines agree with the prediction, two pass-through arguments drop NA
-matches: `na_matches = "never"` for dplyr, and `incomparables = NA` for
-both [`merge()`](https://rdrr.io/r/base/merge.html)-based engines
-(single-key joins only):
+NA-on-NA matches are a classic source of phantom rows, so the report
+names them even though the prediction is right. To keep the engines from
+pairing them, two pass-through arguments drop NA matches:
+`na_matches = "never"` for dplyr, and `incomparables = NA` for both
+[`merge()`](https://rdrr.io/r/base/merge.html)-based engines (single-key
+joins only). The wrappers read these arguments, so the report they
+attach describes the join that ran:
 
 ``` r
 
 nrow(inner_join_spy(na_left, na_right, by = "code", backend = "dplyr",
                     .quiet = TRUE, na_matches = "never"))
+#> [1] 1
+last_report()$expected_rows$inner
 #> [1] 1
 ```
 
@@ -566,6 +566,9 @@ nrow(inner_join_spy(na_left, na_right, by = "code", backend = "base",
                     .quiet = TRUE, incomparables = NA))
 #> [1] 1
 ```
+
+[`join_spy()`](https://gillescolling.com/joinspy/reference/join_spy.md)
+called on its own takes `na_matches = "never"` for the same purpose.
 
 For composite keys, where `incomparables` no longer applies, filtering
 NA keys before the join with
@@ -613,11 +616,10 @@ is_join_report(attr(result, "join_report"))
 ```
 
 In verbose mode the wrapper finishes by comparing the engine’s actual
-row count against the report’s prediction for the chosen join type.
-Because the prediction is backend-independent, this check doubles as a
-guard against the engine differences from the previous section: an NA
-key that matched, or a duplicate that multiplied, shows up as a
-predicted-versus-actual gap whatever the backend.
+row count against the report’s prediction for the chosen join type. The
+prediction is computed for the backend and the arguments of that call,
+so a gap between the two numbers means the engine did something the key
+columns alone do not explain.
 
 [`join_strict()`](https://gillescolling.com/joinspy/reference/join_strict.md)
 slots into the same flow one step earlier. It summarizes the keys,
@@ -743,7 +745,7 @@ t_spy <- system.time(report <- join_spy(big_x, big_y, by = "id"))
 round(c(base = t_base[["elapsed"]], dplyr = t_dplyr[["elapsed"]],
         data.table = t_dt[["elapsed"]], diagnostics = t_spy[["elapsed"]]), 3)
 #>        base       dplyr  data.table diagnostics 
-#>        0.36        0.34        0.32        0.35
+#>        0.05        0.01        0.27        0.02
 ```
 
 The three wrapper timings land close together, and the last entry shows

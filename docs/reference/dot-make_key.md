@@ -1,8 +1,9 @@
-# Build a single key vector from one or more columns
+# Build a single vector of key values from one or more columns
 
-For composite keys, components are pasted with a unit-separator. A row
-is marked `NA` whenever any of its key components is `NA`, matching how
-joins treat a missing key component as non-matching.
+A single key column is returned as it is. For composite keys the
+components are pasted with a unit separator. The result names and
+displays keys; keys are compared through
+[`.key_index()`](https://gillescolling.com/joinspy/reference/dot-key_index.md).
 
 ## Usage
 
@@ -22,4 +23,4 @@ joins treat a missing key component as non-matching.
 
 ## Value
 
-A vector of keys, `NA` where any component is `NA`.
+A vector with one key value per row.

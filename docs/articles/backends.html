@@ -46,7 +46,7 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/joinspy.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
+<li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><hr class="dropdown-divider"></li>
@@ -91,7 +91,7 @@
                         <h4 data-toc-skip class="author">Gilles
 Colling</h4>
             
-            <h4 data-toc-skip class="date">2026-11-02</h4>
+            <h4 data-toc-skip class="date">2026-12-24</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/gcol33/joinspy/blob/HEAD/vignettes/backends.Rmd" class="external-link"><code>vignettes/backends.Rmd</code></a></small>
       <div class="d-none name"><code>backends.Rmd</code></div>
@@ -574,30 +574,32 @@ on the left joins to an NA key on the right:</p>
 <p>Two rows on every backend; the NA-to-NA pair survives the inner join.
 The data.table output also shows its key sort placing the NA row
 first.</p>
-<p>joinspy’s row predictions take the opposite stance.
-<code><a href="../reference/join_spy.html">join_spy()</a></code> counts NA keys separately, reports them as an
-issue, and predicts row counts as if they match nothing:</p>
+<p><code><a href="../reference/join_spy.html">join_spy()</a></code> predicts the same thing. It counts the rows
+with an NA key, reports them as an issue, and treats NA as a key that
+matches NA in the other table:</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">report</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/join_spy.html">join_spy</a></span><span class="op">(</span><span class="va">na_left</span>, <span class="va">na_right</span>, by <span class="op">=</span> <span class="st">"code"</span><span class="op">)</span></span>
 <span><span class="va">report</span><span class="op">$</span><span class="va">expected_rows</span><span class="op">$</span><span class="va">inner</span></span>
-<span><span class="co">#&gt; [1] 1</span></span></code></pre></div>
-<p>The predicted inner join has 1 row; the engines return 2. In a
-verbose wrapper call this surfaces as a
-<code>Result: 2 rows (expected 1)</code> flag, which is exactly the
-discrepancy the wrapper exists to catch, since NA-on-NA matches are a
-classic source of phantom rows. To make the engines agree with the
-prediction, two pass-through arguments drop NA matches:
+<span><span class="co">#&gt; [1] 2</span></span></code></pre></div>
+<p>NA-on-NA matches are a classic source of phantom rows, so the report
+names them even though the prediction is right. To keep the engines from
+pairing them, two pass-through arguments drop NA matches:
 <code>na_matches = "never"</code> for dplyr, and
 <code>incomparables = NA</code> for both <code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code>-based
-engines (single-key joins only):</p>
+engines (single-key joins only). The wrappers read these arguments, so
+the report they attach describes the join that ran:</p>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu"><a href="../reference/inner_join_spy.html">inner_join_spy</a></span><span class="op">(</span><span class="va">na_left</span>, <span class="va">na_right</span>, by <span class="op">=</span> <span class="st">"code"</span>, backend <span class="op">=</span> <span class="st">"dplyr"</span>,</span>
 <span>                    .quiet <span class="op">=</span> <span class="cn">TRUE</span>, na_matches <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 1</span></span>
+<span><span class="fu"><a href="../reference/last_report.html">last_report</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">expected_rows</span><span class="op">$</span><span class="va">inner</span></span>
 <span><span class="co">#&gt; [1] 1</span></span></code></pre></div>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="fu"><a href="../reference/inner_join_spy.html">inner_join_spy</a></span><span class="op">(</span><span class="va">na_left</span>, <span class="va">na_right</span>, by <span class="op">=</span> <span class="st">"code"</span>, backend <span class="op">=</span> <span class="st">"base"</span>,</span>
 <span>                    .quiet <span class="op">=</span> <span class="cn">TRUE</span>, incomparables <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 1</span></span></code></pre></div>
+<p><code><a href="../reference/join_spy.html">join_spy()</a></code> called on its own takes
+<code>na_matches = "never"</code> for the same purpose.</p>
 <p>For composite keys, where <code>incomparables</code> no longer
 applies, filtering NA keys before the join with
 <code><a href="https://rdrr.io/r/stats/complete.cases.html" class="external-link">complete.cases()</a></code> on the key columns is the portable route.
@@ -636,11 +638,10 @@ the same audit trail as a verbose dplyr one.</p>
 <span><span class="fu"><a href="../reference/is_join_report.html">is_join_report</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">result</span>, <span class="st">"join_report"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 <p>In verbose mode the wrapper finishes by comparing the engine’s actual
-row count against the report’s prediction for the chosen join type.
-Because the prediction is backend-independent, this check doubles as a
-guard against the engine differences from the previous section: an NA
-key that matched, or a duplicate that multiplied, shows up as a
-predicted-versus-actual gap whatever the backend.</p>
+row count against the report’s prediction for the chosen join type. The
+prediction is computed for the backend and the arguments of that call,
+so a gap between the two numbers means the engine did something the key
+columns alone do not explain.</p>
 <p><code><a href="../reference/join_strict.html">join_strict()</a></code> slots into the same flow one step earlier.
 It summarizes the keys, classifies the actual cardinality, and raises an
 error before any engine is chosen when the <code>expect</code> contract
@@ -747,7 +748,7 @@ each backend, then times the diagnostic pass alone.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>base <span class="op">=</span> <span class="va">t_base</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span>, dplyr <span class="op">=</span> <span class="va">t_dplyr</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span>,</span>
 <span>        data.table <span class="op">=</span> <span class="va">t_dt</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span>, diagnostics <span class="op">=</span> <span class="va">t_spy</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        base       dplyr  data.table diagnostics </span></span>
-<span><span class="co">#&gt;        0.36        0.34        0.32        0.35</span></span></code></pre></div>
+<span><span class="co">#&gt;        0.05        0.01        0.27        0.02</span></span></code></pre></div>
 <p>The three wrapper timings land close together, and the last entry
 shows why: most of the elapsed time is <code><a href="../reference/join_spy.html">join_spy()</a></code> scanning
 keys, with the engine merge accounting for the remainder. Two

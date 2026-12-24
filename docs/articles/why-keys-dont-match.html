@@ -46,7 +46,7 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/joinspy.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
+<li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><hr class="dropdown-divider"></li>
@@ -91,7 +91,7 @@
                         <h4 data-toc-skip class="author">Gilles
 Colling</h4>
             
-            <h4 data-toc-skip class="date">2026-11-02</h4>
+            <h4 data-toc-skip class="date">2026-12-24</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/gcol33/joinspy/blob/HEAD/vignettes/why-keys-dont-match.Rmd" class="external-link"><code>vignettes/why-keys-dont-match.Rmd</code></a></small>
       <div class="d-none name"><code>why-keys-dont-match.Rmd</code></div>
@@ -325,13 +325,13 @@ distinguishable as doubles.</p>
 <p>Separately from string quality, <code><a href="../reference/join_spy.html">join_spy()</a></code> summarizes
 each table’s keys: rows, unique keys, duplicated keys, NA keys.
 Duplicates matter because each match against a duplicated key multiplies
-rows; NA keys matter because they will not match. From the per-key
-counts the report predicts the result size of all four join types. The
-inner-join figure is the sum, over matched keys, of the product of each
-side’s counts, which is exactly the arithmetic that turns a
-harmless-looking duplicate into a memory problem. The report object also
-carries a heuristic memory estimate per join type for the same
-reason.</p>
+rows; NA keys matter because joins match them to each other. From the
+per-key counts the report predicts the result size of all four join
+types. The inner-join figure is the sum, over matched keys, of the
+product of each side’s counts, which is exactly the arithmetic that
+turns a harmless-looking duplicate into a memory problem. The report
+object also carries a heuristic memory estimate per join type for the
+same reason.</p>
 </div>
 <div class="section level3">
 <h3 id="near-matches">Near matches<a class="anchor" aria-label="anchor" href="#near-matches"></a>

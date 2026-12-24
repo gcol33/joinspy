@@ -281,9 +281,9 @@ Separately from string quality,
 [`join_spy()`](https://gillescolling.com/joinspy/reference/join_spy.md)
 summarizes each table’s keys: rows, unique keys, duplicated keys, NA
 keys. Duplicates matter because each match against a duplicated key
-multiplies rows; NA keys matter because they will not match. From the
-per-key counts the report predicts the result size of all four join
-types. The inner-join figure is the sum, over matched keys, of the
+multiplies rows; NA keys matter because joins match them to each other.
+From the per-key counts the report predicts the result size of all four
+join types. The inner-join figure is the sum, over matched keys, of the
 product of each side’s counts, which is exactly the arithmetic that
 turns a harmless-looking duplicate into a memory problem. The report
 object also carries a heuristic memory estimate per join type for the

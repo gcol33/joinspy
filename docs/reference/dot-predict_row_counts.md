@@ -1,11 +1,11 @@
 # Predict Row Counts for Different Join Types
 
-Estimates the number of rows that will result from different join types.
+Computes the number of rows that will result from different join types.
 
 ## Usage
 
 ``` r
-.predict_row_counts(x, y, by)
+.predict_row_counts(x, y, by, rule = .key_rule())
 ```
 
 ## Arguments
@@ -21,6 +21,11 @@ Estimates the number of rows that will result from different join types.
 - by:
 
   Column names to join by.
+
+- rule:
+
+  Matching rule, see
+  [`.key_rule()`](https://gillescolling.com/joinspy/reference/dot-key_rule.md).
 
 ## Value
 

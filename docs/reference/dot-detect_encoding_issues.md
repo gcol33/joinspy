@@ -1,6 +1,7 @@
 # Detect Encoding Issues in Keys
 
-Checks for encoding inconsistencies and invisible Unicode characters.
+Checks for encoding inconsistencies, invisible Unicode characters and
+strings that are not valid in their declared encoding.
 
 ## Usage
 
@@ -20,7 +21,7 @@ A list with:
 
 - has_issues:
 
-  Logical indicating if encoding issues found
+  Logical indicating if any encoding issue was found
 
 - mixed_encoding:
 
@@ -32,4 +33,8 @@ A list with:
 
 - affected_values:
 
-  Values with encoding issues
+  Values with invisible Unicode
+
+- invalid:
+
+  Indices of values that are not valid in their encoding

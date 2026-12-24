@@ -8,7 +8,7 @@ for detailed diagnostics.
 ## Usage
 
 ``` r
-key_check(x, y, by, warn = TRUE)
+key_check(x, y, by, warn = TRUE, na_matches = c("na", "never"))
 ```
 
 ## Arguments
@@ -29,6 +29,12 @@ key_check(x, y, by, warn = TRUE)
 
   Logical. If `TRUE` (default), prints warnings for detected issues. Set
   to `FALSE` for silent operation.
+
+- na_matches:
+
+  How the join treats missing keys: `"na"` (default) matches `NA` to
+  `NA`, `"never"` leaves keys with a missing value unmatched. See
+  [`join_spy()`](https://gillescolling.com/joinspy/reference/join_spy.md).
 
 ## Value
 

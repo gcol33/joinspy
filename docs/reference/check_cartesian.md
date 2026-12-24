@@ -6,7 +6,7 @@ relationships (Cartesian product explosion).
 ## Usage
 
 ``` r
-check_cartesian(x, y, by, threshold = 10)
+check_cartesian(x, y, by, threshold = 10, na_matches = c("na", "never"))
 ```
 
 ## Arguments
@@ -27,6 +27,12 @@ check_cartesian(x, y, by, threshold = 10)
 
   Warn if result will exceed this many times the larger input. Default
   10.
+
+- na_matches:
+
+  How the join treats missing keys: `"na"` (default) matches `NA` to
+  `NA`, `"never"` leaves keys with a missing value unmatched. See
+  [`join_spy()`](https://gillescolling.com/joinspy/reference/join_spy.md).
 
 ## Value
 

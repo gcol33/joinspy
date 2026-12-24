@@ -46,7 +46,7 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/joinspy.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
+<li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><hr class="dropdown-divider"></li>
@@ -91,7 +91,7 @@
                         <h4 data-toc-skip class="author">Gilles
 Colling</h4>
             
-            <h4 data-toc-skip class="date">2026-11-02</h4>
+            <h4 data-toc-skip class="date">2026-12-24</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/gcol33/joinspy/blob/HEAD/vignettes/common-issues.Rmd" class="external-link"><code>vignettes/common-issues.Rmd</code></a></small>
       <div class="d-none name"><code>common-issues.Rmd</code></div>
@@ -452,10 +452,10 @@ to the same entity.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Expected Row Counts</span> ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; inner_join: <span style="color: #0000BB;">NA</span></span></span>
-<span><span class="co">#&gt; left_join: <span style="color: #0000BB;">NA</span></span></span>
-<span><span class="co">#&gt; right_join: <span style="color: #0000BB;">NA</span></span></span>
-<span><span class="co">#&gt; full_join: <span style="color: #0000BB;">NA</span></span></span></code></pre></div>
+<span><span class="co">#&gt; inner_join: <span style="color: #0000BB;">2</span></span></span>
+<span><span class="co">#&gt; left_join: <span style="color: #0000BB;">3</span></span></span>
+<span><span class="co">#&gt; right_join: <span style="color: #0000BB;">3</span></span></span>
+<span><span class="co">#&gt; full_join: <span style="color: #0000BB;">4</span></span></span></code></pre></div>
 <p><code><a href="../reference/join_spy.html">join_spy()</a></code> lists empty strings as an informational
 issue: two empty keys do match each other, so whether that counts as a
 bug depends on what the rows mean. Here it would attach an anonymous
@@ -845,8 +845,10 @@ cut-off.</p>
 <div class="section level2">
 <h2 id="na-keys">NA keys<a class="anchor" aria-label="anchor" href="#na-keys"></a>
 </h2>
-<p><code>NA</code> never equals <code>NA</code> in R. This is by design,
-but it surprises people who expect two missing values to match.</p>
+<p><code>NA == NA</code> is <code>NA</code> in R, yet joins pair missing
+keys: <code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code>, dplyr and data.table all match an NA key on
+the left to every NA key on the right by default. Rows that have nothing
+in common except a missing ID end up joined to each other.</p>
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">orders</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  customer_id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="cn">NA</span>, <span class="fl">3</span>, <span class="cn">NA</span><span class="op">)</span>,</span>
@@ -866,29 +868,36 @@ but it surprises people who expect two missing values to match.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Table Summary</span> ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Left table: Rows: <span style="color: #0000BB;">4</span> Unique keys: <span style="color: #0000BB;">2</span> Duplicate keys: <span style="color: #0000BB;">0</span> NA keys: <span style="color: #0000BB;">2</span></span></span>
-<span><span class="co">#&gt; Right table: Rows: <span style="color: #0000BB;">4</span> Unique keys: <span style="color: #0000BB;">3</span> Duplicate keys: <span style="color: #0000BB;">0</span> NA keys: <span style="color: #0000BB;">1</span></span></span>
+<span><span class="co">#&gt; Left table: Rows: <span style="color: #0000BB;">4</span> Unique keys: <span style="color: #0000BB;">3</span> Duplicate keys: <span style="color: #0000BB;">1</span> NA keys: <span style="color: #0000BB;">2</span></span></span>
+<span><span class="co">#&gt; Right table: Rows: <span style="color: #0000BB;">4</span> Unique keys: <span style="color: #0000BB;">4</span> Duplicate keys: <span style="color: #0000BB;">0</span> NA keys: <span style="color: #0000BB;">1</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Match Analysis</span> ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Keys in both: <span style="color: #0000BB;">2</span></span></span>
+<span><span class="co">#&gt; Keys in both: <span style="color: #0000BB;">3</span></span></span>
 <span><span class="co">#&gt; Keys only in left: <span style="color: #0000BB;">0</span></span></span>
 <span><span class="co">#&gt; Keys only in right: <span style="color: #0000BB;">1</span></span></span>
 <span><span class="co">#&gt; Match rate (left): <span style="color: #0000BB;">"100%"</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Issues Detected</span> ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Left table has 2 NA key(s) - these will not match</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Right table has 1 NA key(s) - these will not match</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Left table has 1 duplicate key(s) affecting 2 rows - may cause row multiplication</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Left table has 2 NA key(s) - an NA key matches NA keys in the other table</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Right table has 1 NA key(s) - an NA key matches NA keys in the other table</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Expected Row Counts</span> ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; inner_join: <span style="color: #0000BB;">2</span></span></span>
+<span><span class="co">#&gt; inner_join: <span style="color: #0000BB;">4</span></span></span>
 <span><span class="co">#&gt; left_join: <span style="color: #0000BB;">4</span></span></span>
-<span><span class="co">#&gt; right_join: <span style="color: #0000BB;">4</span></span></span>
-<span><span class="co">#&gt; full_join: <span style="color: #0000BB;">6</span></span></span></code></pre></div>
-<p>We can either remove rows with NA keys before joining, or replace NAs
-with a sentinel value if we actually want them to match:</p>
+<span><span class="co">#&gt; right_join: <span style="color: #0000BB;">5</span></span></span>
+<span><span class="co">#&gt; full_join: <span style="color: #0000BB;">5</span></span></span></code></pre></div>
+<p>The report counts the NA keys on each side and includes their
+pairings in the expected row counts. If missing keys should stay
+unmatched, we can remove those rows before joining, tell the join not to
+match them (<code>na_matches = "never"</code> in dplyr,
+<code>incomparables = NA</code> in <code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code>;
+<code><a href="../reference/join_spy.html">join_spy()</a></code> takes <code>na_matches = "never"</code> to
+predict that join), or make the pairing explicit with a sentinel
+value:</p>
 <div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Remove</span></span>
 <span><span class="va">orders_clean</span> <span class="op">&lt;-</span> <span class="va">orders</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">orders</span><span class="op">$</span><span class="va">customer_id</span><span class="op">)</span>, <span class="op">]</span></span>
@@ -897,8 +906,8 @@ with a sentinel value if we actually want them to match:</p>
 <span><span class="co">#&gt; <span style="color: #BB0000;">✖</span> Right table has 1 NA key(s)</span></span></code></pre></div>
 <p>Removal is right when missing IDs are noise. When they carry meaning,
 say unattributed orders that should collect under a single placeholder
-customer, the sentinel route makes them joinable. We replace the NA with
-an impossible ID on both sides:</p>
+customer, the sentinel route states that in the data. We replace the NA
+with an impossible ID on both sides:</p>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">orders_s</span> <span class="op">&lt;-</span> <span class="va">orders</span></span>
 <span><span class="va">customers_s</span> <span class="op">&lt;-</span> <span class="va">customers</span></span>
@@ -932,10 +941,9 @@ an impossible ID on both sides:</p>
 <span><span class="co">#&gt; left_join: <span style="color: #0000BB;">4</span></span></span>
 <span><span class="co">#&gt; right_join: <span style="color: #0000BB;">5</span></span></span>
 <span><span class="co">#&gt; full_join: <span style="color: #0000BB;">5</span></span></span></code></pre></div>
-<p>The NA warnings are gone and the match rate is 100%. The report now
-warns about something new: the sentinel appears twice on the left, so it
-is a duplicate key, and both formerly missing orders will attach to the
-same <code>"Unknown"</code> row:</p>
+<p>The NA warnings are gone and the match rate is 100%. The sentinel
+appears twice on the left, so it is a duplicate key, and both formerly
+missing orders attach to the same <code>"Unknown"</code> row:</p>
 <div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">orders_s</span>, <span class="va">customers_s</span>, by <span class="op">=</span> <span class="st">"customer_id"</span>, all.x <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   customer_id amount    name</span></span>
@@ -943,12 +951,10 @@ same <code>"Unknown"</code> row:</p>
 <span><span class="co">#&gt; 2          -1    400 Unknown</span></span>
 <span><span class="co">#&gt; 3           1    100   Alice</span></span>
 <span><span class="co">#&gt; 4           3    300   Carol</span></span></code></pre></div>
-<p>A sentinel makes missing keys equal to each other, which is the
-behavior we asked for, so the duplication here is expected. The value
-must be impossible as a real ID: <code>-1</code> works for positive
-integer keys, something like <code>"__missing__"</code> for character
-keys. Both sides need the replacement, since a sentinel on one side and
-an NA on the other still never match. NA keys usually arrive from
+<p>The value must be impossible as a real ID: <code>-1</code> works for
+positive integer keys, something like <code>"__missing__"</code> for
+character keys. Both sides need the replacement, since a sentinel on one
+side and an NA on the other do not match. NA keys usually arrive from
 earlier outer joins or from incomplete entry, and
 <code><a href="../reference/join_explain.html">join_explain()</a></code> lists them as one of its standard
 explanations, so a post-join row-count surprise often traces back to
@@ -1067,10 +1073,10 @@ match analysis shows the damage:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Expected Row Counts</span> ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; inner_join: <span style="color: #0000BB;">3</span></span></span>
+<span><span class="co">#&gt; inner_join: <span style="color: #0000BB;">2</span></span></span>
 <span><span class="co">#&gt; left_join: <span style="color: #0000BB;">3</span></span></span>
 <span><span class="co">#&gt; right_join: <span style="color: #0000BB;">3</span></span></span>
-<span><span class="co">#&gt; full_join: <span style="color: #0000BB;">3</span></span></span></code></pre></div>
+<span><span class="co">#&gt; full_join: <span style="color: #0000BB;">4</span></span></span></code></pre></div>
 <p>The match analysis reports 2 keys in both tables, with one orphan on
 each side: the two versions of 0.3 that refuse to be equal. The
 floating-point warning fires whenever a key column holds non-integer
@@ -1297,20 +1303,20 @@ runs the same diagnostics on a random subset first.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Table Summary</span> ──</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Left table: Rows: <span style="color: #0000BB;">5</span> Unique keys: <span style="color: #0000BB;">3</span> Duplicate keys: <span style="color: #0000BB;">1</span> NA keys: <span style="color: #0000BB;">1</span></span></span>
+<span><span class="co">#&gt; Left table: Rows: <span style="color: #0000BB;">5</span> Unique keys: <span style="color: #0000BB;">4</span> Duplicate keys: <span style="color: #0000BB;">1</span> NA keys: <span style="color: #0000BB;">1</span></span></span>
 <span><span class="co">#&gt; Right table: Rows: <span style="color: #0000BB;">3</span> Unique keys: <span style="color: #0000BB;">3</span> Duplicate keys: <span style="color: #0000BB;">0</span> NA keys: <span style="color: #0000BB;">0</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Match Analysis</span> ──</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Keys in both: <span style="color: #0000BB;">1</span></span></span>
-<span><span class="co">#&gt; Keys only in left: <span style="color: #0000BB;">2</span></span></span>
+<span><span class="co">#&gt; Keys only in left: <span style="color: #0000BB;">3</span></span></span>
 <span><span class="co">#&gt; Keys only in right: <span style="color: #0000BB;">2</span></span></span>
-<span><span class="co">#&gt; Match rate (left): <span style="color: #0000BB;">"33.3%"</span></span></span>
+<span><span class="co">#&gt; Match rate (left): <span style="color: #0000BB;">"25%"</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Issues Detected</span> ──</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Left table has 1 duplicate key(s) affecting 2 rows - may cause row multiplication</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Left table has 1 NA key(s) - these will not match</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Left table has 1 NA key(s) - an NA key matches NA keys in the other table</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Left column 'order_ref' has 1 value(s) with leading/trailing whitespace</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> 6 near-match(es) found (e.g., 'ORD-1 ' ~ 'ORD-1', 'ORD-3' ~ 'ORD-1', 'ORD-3' ~ 'ORD-2') - possible typos?</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -1415,13 +1421,13 @@ that went wrong last Tuesday:</p>
 <div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">log_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".log"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/set_log_file.html">set_log_file</a></span><span class="op">(</span><span class="va">log_file</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Automatic logging enabled: <span style="color: #0000BB;">C:\Users\GILLES~1\AppData\Local\Temp\RtmpAVRSJY\filebb382d4638a4.log</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Automatic logging enabled: <span style="color: #0000BB;">C:\Users\GILLES~1\AppData\Local\Temp\Rtmpkb7AFj\file129b42e6a66bf.log</span></span></span>
 <span><span class="va">audited</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/left_join_spy.html">left_join_spy</a></span><span class="op">(</span><span class="va">shipments_repaired</span>, <span class="va">invoices</span>,</span>
 <span>                         by <span class="op">=</span> <span class="st">"order_ref"</span>, .quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/set_log_file.html">set_log_file</a></span><span class="op">(</span><span class="cn">NULL</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Automatic logging disabled</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">log_file</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">8</span><span class="op">]</span></span>
-<span><span class="co">#&gt; [1] "Logged: 2026-11-02 00:24:49"                                 </span></span>
+<span><span class="co">#&gt; [1] "Logged: 2026-12-24 17:01:43"                                 </span></span>
 <span><span class="co">#&gt; [2] "------------------------------------------------------------"</span></span>
 <span><span class="co">#&gt; [3] "Join Key: order_ref"                                         </span></span>
 <span><span class="co">#&gt; [4] ""                                                            </span></span>

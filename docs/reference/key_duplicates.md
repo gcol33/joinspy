@@ -2,7 +2,9 @@
 
 Identifies rows with duplicate values in the specified key columns.
 Returns a data frame containing only the rows with duplicated keys,
-along with a count of occurrences.
+along with a count of occurrences. Missing values count as key values,
+as they do in [`duplicated()`](https://rdrr.io/r/base/duplicated.html)
+and in joins: two rows with an `NA` key are duplicates of each other.
 
 ## Usage
 

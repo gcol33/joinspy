@@ -140,7 +140,7 @@ Each key column is checked for:
 - values that differ between the two tables only in case;
 - invisible Unicode characters (zero-width spaces, byte order marks,
   non-breaking spaces) and mixed encodings;
-- empty strings, which match each other in a join while `NA` does not;
+- empty strings, which match each other in a join but not `NA`;
 - type and factor-level mismatches between the two tables;
 - floating-point keys that may not compare equal;
 - near matches within a Levenshtein distance of two, which may be typos.

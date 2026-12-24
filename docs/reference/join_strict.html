@@ -139,6 +139,13 @@ but each key in x matches at most one key in y</p></dd>
 Throws an error if the constraint is violated.</p>
     </div>
     <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Duplicates are counted the way the join will match keys. Missing keys match
+each other by default, so two rows with an <code>NA</code> key are duplicates; they are
+left out when the join is told not to match them (<code>na_matches = "never"</code>
+for 'dplyr', <code>incomparables = NA</code> for <code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code> and 'data.table').</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="join_spy.html">join_spy()</a></code>, <code><a href="left_join_spy.html">left_join_spy()</a></code></p></div>
     </div>

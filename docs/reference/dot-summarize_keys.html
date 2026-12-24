@@ -70,7 +70,7 @@
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">.summarize_keys</span><span class="op">(</span><span class="va">data</span>, <span class="va">by</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">.summarize_keys</span><span class="op">(</span><span class="va">data</span>, <span class="va">by</span>, rule <span class="op">=</span> <span class="fu"><a href="dot-key_rule.html">.key_rule</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -84,10 +84,16 @@
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
 <dd><p>Column name(s) to summarize.</p></dd>
 
+
+<dt id="arg-rule">rule<a class="anchor" aria-label="anchor" href="#arg-rule"></a></dt>
+<dd><p>Matching rule, see <code><a href="dot-key_rule.html">.key_rule()</a></code>. Keys that cannot match are
+left out of the unique and duplicate counts.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list with summary statistics.</p>
+    <p>A list with summary statistics. <code>n_na</code> counts the rows with a
+missing value in any key column.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

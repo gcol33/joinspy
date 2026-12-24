@@ -206,6 +206,12 @@ svg.inline-svg .svg-bg {
   fill: #DFD7CA !important;
 }
 
+/* Text in the page colour is a halo behind a label: it follows the page */
+[data-bs-theme="dark"] svg.inline-svg .svglite text[style*="fill: #F5F6F8"]:not(.preserve-color),
+[data-bs-theme="dark"] svg.inline-svg .svglite text[style*="fill: #f5f6f8"]:not(.preserve-color) {
+  fill: #343739 !important;
+}
+
 /* Rect strokes (histogram bars, etc.) keep their light-mode outline in dark */
 /* mode: the fill stays colored, so a light outline would lose the contrast */
 
@@ -308,8 +314,10 @@ svg.inline-svg .svglite polyline[style*="stroke: #ffffff"]:not(.preserve-color) 
   }
 }
 
-/* Math equations - responsive on mobile */
-/* MathJax display equations */
+/* Math equations */
+/* A display equation wider than the column scrolls sideways in its own box. */
+/* Inline math is left to MathJax: any overflow on it gives every symbol a */
+/* pair of scrollbars, since overflow-x: auto turns overflow-y to auto too. */
 .MathJax_Display,
 mjx-container[display="true"],
 .katex-display {
@@ -319,13 +327,30 @@ mjx-container[display="true"],
   padding: 0.5rem 0;
 }
 
-/* Inline math - allow wrapping */
-mjx-container:not([display="true"]),
-.katex:not(.katex-display .katex) {
-  display: inline-block;
-  max-width: 100%;
-  overflow-x: auto;
-  vertical-align: middle;
+/* Thin scrollbar without arrow buttons. Chromium ignores ::-webkit-scrollbar */
+/* once scrollbar-width is set, so the standard property goes to the others. */
+.MathJax_Display::-webkit-scrollbar,
+mjx-container[display="true"]::-webkit-scrollbar,
+.katex-display::-webkit-scrollbar {
+  height: 6px;
+}
+.MathJax_Display::-webkit-scrollbar-button,
+mjx-container[display="true"]::-webkit-scrollbar-button,
+.katex-display::-webkit-scrollbar-button {
+  display: none;
+}
+.MathJax_Display::-webkit-scrollbar-thumb,
+mjx-container[display="true"]::-webkit-scrollbar-thumb,
+.katex-display::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.45);
+  border-radius: 3px;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .MathJax_Display,
+  mjx-container[display="true"],
+  .katex-display {
+    scrollbar-width: thin;
+  }
 }
 
 /* Wide tables scroll inside their own box on phones */

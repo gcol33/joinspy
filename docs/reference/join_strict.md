@@ -75,6 +75,14 @@ join_strict(
 The joined data frame if the cardinality constraint is satisfied. Throws
 an error if the constraint is violated.
 
+## Details
+
+Duplicates are counted the way the join will match keys. Missing keys
+match each other by default, so two rows with an `NA` key are
+duplicates; they are left out when the join is told not to match them
+(`na_matches = "never"` for 'dplyr', `incomparables = NA` for
+[`merge()`](https://rdrr.io/r/base/merge.html) and 'data.table').
+
 ## See also
 
 [`join_spy()`](https://gillescolling.com/joinspy/reference/join_spy.md),

@@ -70,23 +70,23 @@
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">.analyze_match</span><span class="op">(</span><span class="va">x_keys</span>, <span class="va">y_keys</span>, <span class="va">x_n_rows</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">.analyze_match</span><span class="op">(</span><span class="va">counts</span>, <span class="va">x_keys</span>, <span class="va">y_keys</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-x-keys">x_keys<a class="anchor" aria-label="anchor" href="#arg-x-keys"></a></dt>
-<dd><p>Vector of keys from left table (NA removed).</p></dd>
+<dl><dt id="arg-counts">counts<a class="anchor" aria-label="anchor" href="#arg-counts"></a></dt>
+<dd><p>Per-key row counts of both tables, from <code><a href="dot-key_counts.html">.key_counts()</a></code>.</p></dd>
+
+
+<dt id="arg-x-keys">x_keys<a class="anchor" aria-label="anchor" href="#arg-x-keys"></a></dt>
+<dd><p>Key value per row of the left table, from <code><a href="dot-make_key.html">.make_key()</a></code>.</p></dd>
 
 
 <dt id="arg-y-keys">y_keys<a class="anchor" aria-label="anchor" href="#arg-y-keys"></a></dt>
-<dd><p>Vector of keys from right table (NA removed).</p></dd>
-
-
-<dt id="arg-x-n-rows">x_n_rows<a class="anchor" aria-label="anchor" href="#arg-x-n-rows"></a></dt>
-<dd><p>Total rows in left table.</p></dd>
+<dd><p>Key value per row of the right table.</p></dd>
 
 </dl></div>
     <div class="section level2">

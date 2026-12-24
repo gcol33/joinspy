@@ -403,10 +403,10 @@ join_spy(patients, visits, by = "mrn")
 #> 
 #> ── Expected Row Counts ──
 #> 
-#> inner_join: NA
-#> left_join: NA
-#> right_join: NA
-#> full_join: NA
+#> inner_join: 2
+#> left_join: 3
+#> right_join: 3
+#> full_join: 4
 ```
 
 [`join_spy()`](https://gillescolling.com/joinspy/reference/join_spy.md)
@@ -857,8 +857,11 @@ larger input; the `threshold` argument adjusts that cut-off.
 
 ## NA keys
 
-`NA` never equals `NA` in R. This is by design, but it surprises people
-who expect two missing values to match.
+`NA == NA` is `NA` in R, yet joins pair missing keys:
+[`merge()`](https://rdrr.io/r/base/merge.html), dplyr and data.table all
+match an NA key on the left to every NA key on the right by default.
+Rows that have nothing in common except a missing ID end up joined to
+each other.
 
 ``` r
 
@@ -880,31 +883,38 @@ join_spy(orders, customers, by = "customer_id")
 #> 
 #> ── Table Summary ──
 #> 
-#> Left table: Rows: 4 Unique keys: 2 Duplicate keys: 0 NA keys: 2
-#> Right table: Rows: 4 Unique keys: 3 Duplicate keys: 0 NA keys: 1
+#> Left table: Rows: 4 Unique keys: 3 Duplicate keys: 1 NA keys: 2
+#> Right table: Rows: 4 Unique keys: 4 Duplicate keys: 0 NA keys: 1
 #> 
 #> ── Match Analysis ──
 #> 
-#> Keys in both: 2
+#> Keys in both: 3
 #> Keys only in left: 0
 #> Keys only in right: 1
 #> Match rate (left): "100%"
 #> 
 #> ── Issues Detected ──
 #> 
-#> ! Left table has 2 NA key(s) - these will not match
-#> ! Right table has 1 NA key(s) - these will not match
+#> ! Left table has 1 duplicate key(s) affecting 2 rows - may cause row multiplication
+#> ! Left table has 2 NA key(s) - an NA key matches NA keys in the other table
+#> ! Right table has 1 NA key(s) - an NA key matches NA keys in the other table
 #> 
 #> ── Expected Row Counts ──
 #> 
-#> inner_join: 2
+#> inner_join: 4
 #> left_join: 4
-#> right_join: 4
-#> full_join: 6
+#> right_join: 5
+#> full_join: 5
 ```
 
-We can either remove rows with NA keys before joining, or replace NAs
-with a sentinel value if we actually want them to match:
+The report counts the NA keys on each side and includes their pairings
+in the expected row counts. If missing keys should stay unmatched, we
+can remove those rows before joining, tell the join not to match them
+(`na_matches = "never"` in dplyr, `incomparables = NA` in
+[`merge()`](https://rdrr.io/r/base/merge.html);
+[`join_spy()`](https://gillescolling.com/joinspy/reference/join_spy.md)
+takes `na_matches = "never"` to predict that join), or make the pairing
+explicit with a sentinel value:
 
 ``` r
 
@@ -917,8 +927,8 @@ key_check(orders_clean, customers, by = "customer_id")
 
 Removal is right when missing IDs are noise. When they carry meaning,
 say unattributed orders that should collect under a single placeholder
-customer, the sentinel route makes them joinable. We replace the NA with
-an impossible ID on both sides:
+customer, the sentinel route states that in the data. We replace the NA
+with an impossible ID on both sides:
 
 ``` r
 
@@ -956,10 +966,9 @@ join_spy(orders_s, customers_s, by = "customer_id")
 #> full_join: 5
 ```
 
-The NA warnings are gone and the match rate is 100%. The report now
-warns about something new: the sentinel appears twice on the left, so it
-is a duplicate key, and both formerly missing orders will attach to the
-same `"Unknown"` row:
+The NA warnings are gone and the match rate is 100%. The sentinel
+appears twice on the left, so it is a duplicate key, and both formerly
+missing orders attach to the same `"Unknown"` row:
 
 ``` r
 
@@ -971,13 +980,11 @@ merge(orders_s, customers_s, by = "customer_id", all.x = TRUE)
 #> 4           3    300   Carol
 ```
 
-A sentinel makes missing keys equal to each other, which is the behavior
-we asked for, so the duplication here is expected. The value must be
-impossible as a real ID: `-1` works for positive integer keys, something
-like `"__missing__"` for character keys. Both sides need the
-replacement, since a sentinel on one side and an NA on the other still
-never match. NA keys usually arrive from earlier outer joins or from
-incomplete entry, and
+The value must be impossible as a real ID: `-1` works for positive
+integer keys, something like `"__missing__"` for character keys. Both
+sides need the replacement, since a sentinel on one side and an NA on
+the other do not match. NA keys usually arrive from earlier outer joins
+or from incomplete entry, and
 [`join_explain()`](https://gillescolling.com/joinspy/reference/join_explain.md)
 lists them as one of its standard explanations, so a post-join row-count
 surprise often traces back to this section.
@@ -1113,10 +1120,10 @@ join_spy(readings, layers, by = "depth")
 #> 
 #> ── Expected Row Counts ──
 #> 
-#> inner_join: 3
+#> inner_join: 2
 #> left_join: 3
 #> right_join: 3
-#> full_join: 3
+#> full_join: 4
 ```
 
 The match analysis reports 2 keys in both tables, with one orphan on
@@ -1379,20 +1386,20 @@ report
 #> 
 #> ── Table Summary ──
 #> 
-#> Left table: Rows: 5 Unique keys: 3 Duplicate keys: 1 NA keys: 1
+#> Left table: Rows: 5 Unique keys: 4 Duplicate keys: 1 NA keys: 1
 #> Right table: Rows: 3 Unique keys: 3 Duplicate keys: 0 NA keys: 0
 #> 
 #> ── Match Analysis ──
 #> 
 #> Keys in both: 1
-#> Keys only in left: 2
+#> Keys only in left: 3
 #> Keys only in right: 2
-#> Match rate (left): "33.3%"
+#> Match rate (left): "25%"
 #> 
 #> ── Issues Detected ──
 #> 
 #> ! Left table has 1 duplicate key(s) affecting 2 rows - may cause row multiplication
-#> ! Left table has 1 NA key(s) - these will not match
+#> ! Left table has 1 NA key(s) - an NA key matches NA keys in the other table
 #> ! Left column 'order_ref' has 1 value(s) with leading/trailing whitespace
 #> ℹ 6 near-match(es) found (e.g., 'ORD-1 ' ~ 'ORD-1', 'ORD-3' ~ 'ORD-1', 'ORD-3' ~ 'ORD-2') - possible typos?
 #> 
@@ -1531,13 +1538,13 @@ debug a join that went wrong last Tuesday:
 
 log_file <- tempfile(fileext = ".log")
 set_log_file(log_file)
-#> ℹ Automatic logging enabled: C:\Users\GILLES~1\AppData\Local\Temp\RtmpAVRSJY\filebb382d4638a4.log
+#> ℹ Automatic logging enabled: C:\Users\GILLES~1\AppData\Local\Temp\Rtmpkb7AFj\file129b42e6a66bf.log
 audited <- left_join_spy(shipments_repaired, invoices,
                          by = "order_ref", .quiet = TRUE)
 set_log_file(NULL)
 #> ℹ Automatic logging disabled
 readLines(log_file)[2:8]
-#> [1] "Logged: 2026-11-02 00:24:49"                                 
+#> [1] "Logged: 2026-12-24 17:01:43"                                 
 #> [2] "------------------------------------------------------------"
 #> [3] "Join Key: order_ref"                                         
 #> [4] ""                                                            

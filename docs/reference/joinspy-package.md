@@ -5,7 +5,7 @@ joins. Analyzes key columns before joining to detect duplicates,
 mismatches, encoding issues, and other common problems. Explains
 unexpected row count changes and provides safe join wrappers with
 cardinality enforcement. Concepts and diagnostics build on tidy data
-principles as described in 'Wickham' (2014)
+principles as described in Wickham (2014)
 [doi:10.18637/jss.v059.i10](https://doi.org/10.18637/jss.v059.i10) .
 
 ## See also

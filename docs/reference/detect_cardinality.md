@@ -5,7 +5,7 @@ Determines the actual cardinality relationship between two tables.
 ## Usage
 
 ``` r
-detect_cardinality(x, y, by)
+detect_cardinality(x, y, by, na_matches = c("na", "never"))
 ```
 
 ## Arguments
@@ -21,6 +21,12 @@ detect_cardinality(x, y, by)
 - by:
 
   Column names to join by.
+
+- na_matches:
+
+  How the join treats missing keys: `"na"` (default) matches `NA` to
+  `NA`, `"never"` leaves keys with a missing value unmatched. See
+  [`join_spy()`](https://gillescolling.com/joinspy/reference/join_spy.md).
 
 ## Value
 

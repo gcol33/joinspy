@@ -7,7 +7,7 @@ rates, and detected problems.
 ## Usage
 
 ``` r
-join_spy(x, y, by, sample = NULL, ...)
+join_spy(x, y, by, sample = NULL, ..., na_matches = c("na", "never"))
 ```
 
 ## Arguments
@@ -36,6 +36,16 @@ join_spy(x, y, by, sample = NULL, ...)
 
   Reserved for future use.
 
+- na_matches:
+
+  How missing keys are treated by the join being diagnosed. `"na"`
+  (default) matches an `NA` key to `NA` keys in the other table, as
+  [`merge()`](https://rdrr.io/r/base/merge.html), 'dplyr' joins and
+  'data.table' joins do by default. `"never"` treats a key with a
+  missing value in any column as unmatchable, as `na_matches = "never"`
+  does in 'dplyr' and `incomparables = NA` in
+  [`merge()`](https://rdrr.io/r/base/merge.html).
+
 ## Value
 
 A `JoinReport` object with the following components:
@@ -60,6 +70,10 @@ A `JoinReport` object with the following components:
 
   Predicted row counts for each join type
 
+- na_matches:
+
+  The treatment of missing keys the report assumes
+
 - memory_estimate:
 
   Heuristic estimate of the result size for each join type, as
@@ -81,6 +95,11 @@ This function detects the following common join issues:
   Unicode characters
 
 - **NA values**: Missing values in key columns
+
+Keys are compared the way joins compare them: numbers exactly, and with
+`na_matches = "na"` a missing key is a key like any other, so it counts
+towards the unique, duplicate and matched keys and towards the expected
+row counts.
 
 ## See also
 

@@ -625,8 +625,8 @@ key_duplicates(transactions, by = "store_id", keep = "first")
 [`key_duplicates()`](https://gillescolling.com/joinspy/reference/key_duplicates.md)
 also takes composite keys (`by = c("store_id", "day")`), in which case a
 row counts as a duplicate only when all key columns repeat together. A
-row whose key contains an NA in any component is treated as having an NA
-key, matching how joins treat missing key components.
+missing value counts as a key value like any other, as it does in a
+join: two rows with an NA key are duplicates of each other.
 
 What to do about duplicates depends on what they mean. When the
 duplicates are legitimate detail rows (multiple transactions per store),
@@ -653,7 +653,7 @@ report <- join_spy(sales, cities, by = "city")
 names(report)
 #> [1] "x_summary"            "y_summary"            "match_analysis"      
 #> [4] "issues"               "expected_rows"        "by"                  
-#> [7] "multicolumn_analysis" "memory_estimate"
+#> [7] "multicolumn_analysis" "na_matches"           "memory_estimate"
 ```
 
 The components mirror the printed sections. `x_summary` and `y_summary`
@@ -993,11 +993,13 @@ multiplies by the number of duplicates on each side. A key appearing
 twice in `x` and three times in `y` contributes 2 \* 3 = 6 rows to an
 inner join. The other join types build on that base: the left prediction
 adds the unmatched left rows, the right prediction adds the unmatched
-right rows, and the full prediction adds both. The calculation is exact
-when all keys are non-NA and no string issues remain. NA keys deserve
-caution: R’s [`merge()`](https://rdrr.io/r/base/merge.html) and dplyr
-both skip NAs by default, so the predicted count may overestimate. The
-report warns when NAs are present.
+right rows, and the full prediction adds both. Keys are compared the way
+the join compares them, so the counts are the ones the join returns.
+That includes NA keys: [`merge()`](https://rdrr.io/r/base/merge.html),
+dplyr and data.table all match an NA key to NA keys in the other table
+by default, and the prediction counts those pairs. The report warns when
+NAs are present, and `join_spy(..., na_matches = "never")` predicts the
+join that leaves them unmatched.
 
 Checking the prediction before running the join is the cheapest
 correctness test joins offer. If we believe the join is a simple lookup
@@ -1150,9 +1152,9 @@ The output has two parts. The row-count section states the before and
 after sizes and flags the direction of the change. The explanation
 section then decomposes the change into its causes: duplicate keys
 multiplying rows, unmatched keys being dropped or padded, and NA keys
-that never match. Usually when a table grows unexpectedly, the answer is
-a handful of keys with duplicates on one side. Passing `type` tells the
-function which join was performed so it attributes dropped rows
+matching each other. Usually when a table grows unexpectedly, the answer
+is a handful of keys with duplicates on one side. Passing `type` tells
+the function which join was performed so it attributes dropped rows
 correctly.
 
 The explanation is also returned invisibly as a list, with the row
@@ -1335,12 +1337,13 @@ head(result)
 
 After the report, the wrapper announces the join, performs it, and
 compares the actual row count to the prediction, flagging any
-discrepancy. That final check closes the loop: a mismatch between
-predicted and actual rows means the prediction’s assumptions (usually
-around NA keys) did not hold, and the message says so at the join site.
-All four wrappers (`left_join_spy`, `right_join_spy`, `inner_join_spy`,
-`full_join_spy`) share the same interface. The wrappers are convenient
-for exploratory work; in production, we might prefer calling
+discrepancy. That final check closes the loop: the prediction is made
+for the backend and arguments of that call, so a mismatch between
+predicted and actual rows means the join did something the keys alone do
+not explain, and the message says so at the join site. All four wrappers
+(`left_join_spy`, `right_join_spy`, `inner_join_spy`, `full_join_spy`)
+share the same interface. The wrappers are convenient for exploratory
+work; in production, we might prefer calling
 [`join_spy()`](https://gillescolling.com/joinspy/reference/join_spy.md)
 first and inspecting the report programmatically before proceeding, or
 [`join_strict()`](https://gillescolling.com/joinspy/reference/join_strict.md)
@@ -1683,7 +1686,7 @@ machine-readable output, and `.rds` for the complete R object.
 report <- join_spy(patients, labs, by = "patient_id")
 tmp <- tempfile(fileext = ".log")
 log_report(report, tmp, timestamp = FALSE)
-#> ✔ Report logged to C:\Users\GILLES~1\AppData\Local\Temp\RtmpmqJtGY\filef720620b4ecf.log
+#> ✔ Report logged to C:\Users\GILLES~1\AppData\Local\Temp\RtmpITBrbs\file193bc180877d9.log
 cat(readLines(tmp)[1:8], sep = "\n")
 #> Join Key: patient_id
 #> 
@@ -1704,7 +1707,7 @@ history. The JSON format carries the same numbers as structured fields:
 
 tmp_json <- tempfile(fileext = ".json")
 log_report(report, tmp_json, timestamp = FALSE)
-#> ✔ Report logged to C:\Users\GILLES~1\AppData\Local\Temp\RtmpmqJtGY\filef7203f624233.json
+#> ✔ Report logged to C:\Users\GILLES~1\AppData\Local\Temp\RtmpITBrbs\file193bc27462d3c.json
 cat(readLines(tmp_json)[1:8], sep = "\n")
 #> {
 #>   "by": "patient_id",
@@ -1738,7 +1741,7 @@ returns the currently configured path, or `NULL` when logging is off.
 
 log_path <- tempfile(fileext = ".log")
 set_log_file(log_path)
-#> ℹ Automatic logging enabled: C:\Users\GILLES~1\AppData\Local\Temp\RtmpmqJtGY\filef720651c4c09.log
+#> ℹ Automatic logging enabled: C:\Users\GILLES~1\AppData\Local\Temp\RtmpITBrbs\file193bcf1520c5.log
 identical(get_log_file(), log_path)
 #> [1] TRUE
 ```
