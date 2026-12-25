@@ -76,7 +76,7 @@ usual coercion.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">.joint_ids</span><span class="op">(</span><span class="va">xv</span>, <span class="va">yv</span>, as_text <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">.joint_ids</span><span class="op">(</span><span class="va">xv</span>, <span class="va">yv</span>, comparable <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -91,9 +91,9 @@ usual coercion.</p>
 <dd><p>Key column from the right table.</p></dd>
 
 
-<dt id="arg-as-text">as_text<a class="anchor" aria-label="anchor" href="#arg-as-text"></a></dt>
-<dd><p>Compare the character form of the values, taken after
-coercing both columns to a common type, with <code>NA</code> as the string <code>"NA"</code>.</p></dd>
+<dt id="arg-comparable">comparable<a class="anchor" aria-label="anchor" href="#arg-comparable"></a></dt>
+<dd><p><code>NULL</code>, or a function that turns the two columns into the
+values to compare, see <code><a href="dot-key_rule.html">.key_rule()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -5,7 +5,7 @@ For composite keys, determines which column(s) cause mismatches.
 ## Usage
 
 ``` r
-.analyze_multicolumn_keys(x, y, x_by, y_by)
+.analyze_multicolumn_keys(x, y, x_by, y_by, rule = .key_rule())
 ```
 
 ## Arguments
@@ -25,6 +25,12 @@ For composite keys, determines which column(s) cause mismatches.
 - y_by:
 
   Column names in y.
+
+- rule:
+
+  Matching rule, see
+  [`.key_rule()`](https://gillescolling.com/joinspy/reference/dot-key_rule.md).
+  Values that cannot match are left out of the counts.
 
 ## Value
 

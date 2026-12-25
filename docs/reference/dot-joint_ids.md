@@ -7,7 +7,7 @@ compares them: doubles exactly, `NA` equal to `NA`, `NaN` equal to
 ## Usage
 
 ``` r
-.joint_ids(xv, yv, as_text = FALSE)
+.joint_ids(xv, yv, comparable = NULL)
 ```
 
 ## Arguments
@@ -20,10 +20,11 @@ compares them: doubles exactly, `NA` equal to `NA`, `NaN` equal to
 
   Key column from the right table.
 
-- as_text:
+- comparable:
 
-  Compare the character form of the values, taken after coercing both
-  columns to a common type, with `NA` as the string `"NA"`.
+  `NULL`, or a function that turns the two columns into the values to
+  compare, see
+  [`.key_rule()`](https://gillescolling.com/joinspy/reference/dot-key_rule.md).
 
 ## Value
 

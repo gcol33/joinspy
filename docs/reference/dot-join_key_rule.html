@@ -3,13 +3,17 @@
 diagnostics use, so that the report describes the join that is performed.
 'dplyr' takes na_matches. merge() takes incomparables, a set of values
 that never match; 'data.table' removes rows holding such values from both
-tables. merge() on several columns compares the pasted character form of
-the key values."><meta property="og:description" content="Translates the arguments forwarded to the join function into the rule the
+tables. For merge(), incomparables = FALSE means that all values can be
+matched, see match(). The values compared are given by .as_pasted() for
+merge() on several columns, .as_common_type() for 'dplyr' and
+.as_stored() for 'data.table'."><meta property="og:description" content="Translates the arguments forwarded to the join function into the rule the
 diagnostics use, so that the report describes the join that is performed.
 'dplyr' takes na_matches. merge() takes incomparables, a set of values
 that never match; 'data.table' removes rows holding such values from both
-tables. merge() on several columns compares the pasted character form of
-the key values."><script>
+tables. For merge(), incomparables = FALSE means that all values can be
+matched, see match(). The values compared are given by .as_pasted() for
+merge() on several columns, .as_common_type() for 'dplyr' and
+.as_stored() for 'data.table'."><script>
 (function () {
   var D = String.fromCharCode(36);
   window.MathJax = {
@@ -79,8 +83,10 @@ the key values."><script>
 diagnostics use, so that the report describes the join that is performed.
 'dplyr' takes <code>na_matches</code>. <code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code> takes <code>incomparables</code>, a set of values
 that never match; 'data.table' removes rows holding such values from both
-tables. <code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code> on several columns compares the pasted character form of
-the key values.</p>
+tables. For <code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code>, <code>incomparables = FALSE</code> means that all values can be
+matched, see <code><a href="https://rdrr.io/r/base/match.html" class="external-link">match()</a></code>. The values compared are given by <code><a href="dot-as_pasted.html">.as_pasted()</a></code> for
+<code><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge()</a></code> on several columns, <code><a href="dot-as_common_type.html">.as_common_type()</a></code> for 'dplyr' and
+<code><a href="dot-as_stored.html">.as_stored()</a></code> for 'data.table'.</p>
     </div>
 
     <div class="section level2">

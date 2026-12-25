@@ -24,5 +24,6 @@ otherwise.
 A list with elements `na_matches`, `unmatchable` (`NULL`, or a function
 flagging the values of a key column that never match), `drop` (whether
 rows with unmatchable keys are removed from the result instead of being
-kept as unmatched rows) and `as_text` (whether key values are compared
-through their character form).
+kept as unmatched rows) and `comparable` (`NULL`, or a function of the
+left and right key column returning a list `x`, `y` with the values the
+join compares).

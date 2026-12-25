@@ -30,12 +30,17 @@
   [`join_repair()`](https://gillescolling.com/joinspy/reference/join_repair.md)
   with “invalid multibyte string”. They are reported as an
   `invalid_encoding` issue, and the other string checks run on the valid
-  values.
+  values. The same holds for strings marked as `"bytes"`, which
+  [`join_repair()`](https://gillescolling.com/joinspy/reference/join_repair.md)
+  rewrote as escaped text.
 - The RStudio addin shows the report. “Run Diagnostics” left the output
   panel blank, because the printed report goes through cli and was not
   captured. The table selectors also keep their height instead of being
   overlapped by the column selector, and columns chosen for a previous
   pair of tables no longer carry over to tables that lack them.
+- The per-column breakdown of composite keys counts `NA` as a key value,
+  as the join does. A column with only missing keys on both sides was
+  shown with a match rate of `NA%` although its keys match.
 - The JSON log has the same field types for every report. `by` and
   `issue_types` were a string for one element and an array otherwise;
   `issue_types` is now always an array, and `by` is an object with the
@@ -65,7 +70,8 @@
   read the arguments passed on to the join (`na_matches` for dplyr,
   `incomparables` for [`merge()`](https://rdrr.io/r/base/merge.html) and
   data.table) and the backend in use, so the report describes the join
-  that runs.
+  that runs. That includes key columns of different date, date-time or
+  duration classes, which dplyr casts to a common type.
 
 ## joinspy 0.8.3
 

@@ -1686,7 +1686,7 @@ machine-readable output, and `.rds` for the complete R object.
 report <- join_spy(patients, labs, by = "patient_id")
 tmp <- tempfile(fileext = ".log")
 log_report(report, tmp, timestamp = FALSE)
-#> ✔ Report logged to C:\Users\GILLES~1\AppData\Local\Temp\RtmpSEhN77\file206e41952814.log
+#> ✔ Report logged to C:\Users\GILLES~1\AppData\Local\Temp\Rtmp8yuXhk\file1b644c6a42db.log
 cat(readLines(tmp)[1:8], sep = "\n")
 #> Join Key: patient_id
 #> 
@@ -1707,7 +1707,7 @@ history. The JSON format carries the same numbers as structured fields:
 
 tmp_json <- tempfile(fileext = ".json")
 log_report(report, tmp_json, timestamp = FALSE)
-#> ✔ Report logged to C:\Users\GILLES~1\AppData\Local\Temp\RtmpSEhN77\file206e410574c6b.json
+#> ✔ Report logged to C:\Users\GILLES~1\AppData\Local\Temp\Rtmp8yuXhk\file1b6443efb4700.json
 cat(readLines(tmp_json)[1:8], sep = "\n")
 #> {
 #>   "by": {
@@ -1741,7 +1741,7 @@ returns the currently configured path, or `NULL` when logging is off.
 
 log_path <- tempfile(fileext = ".log")
 set_log_file(log_path)
-#> ℹ Automatic logging enabled: C:\Users\GILLES~1\AppData\Local\Temp\RtmpSEhN77\file206e46a52f38.log
+#> ℹ Automatic logging enabled: C:\Users\GILLES~1\AppData\Local\Temp\Rtmp8yuXhk\file1b644428920f7.log
 identical(get_log_file(), log_path)
 #> [1] TRUE
 ```

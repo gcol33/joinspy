@@ -745,7 +745,7 @@ t_spy <- system.time(report <- join_spy(big_x, big_y, by = "id"))
 round(c(base = t_base[["elapsed"]], dplyr = t_dplyr[["elapsed"]],
         data.table = t_dt[["elapsed"]], diagnostics = t_spy[["elapsed"]]), 3)
 #>        base       dplyr  data.table diagnostics 
-#>        0.02        0.02        0.17        0.00
+#>        0.01        0.00        0.05        0.00
 ```
 
 The three wrapper timings land close together, and the last entry shows

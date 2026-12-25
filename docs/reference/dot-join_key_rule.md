@@ -5,8 +5,17 @@ the diagnostics use, so that the report describes the join that is
 performed. 'dplyr' takes `na_matches`.
 [`merge()`](https://rdrr.io/r/base/merge.html) takes `incomparables`, a
 set of values that never match; 'data.table' removes rows holding such
-values from both tables. [`merge()`](https://rdrr.io/r/base/merge.html)
-on several columns compares the pasted character form of the key values.
+values from both tables. For
+[`merge()`](https://rdrr.io/r/base/merge.html), `incomparables = FALSE`
+means that all values can be matched, see
+[`match()`](https://rdrr.io/r/base/match.html). The values compared are
+given by
+[`.as_pasted()`](https://gillescolling.com/joinspy/reference/dot-as_pasted.md)
+for [`merge()`](https://rdrr.io/r/base/merge.html) on several columns,
+[`.as_common_type()`](https://gillescolling.com/joinspy/reference/dot-as_common_type.md)
+for 'dplyr' and
+[`.as_stored()`](https://gillescolling.com/joinspy/reference/dot-as_stored.md)
+for 'data.table'.
 
 ## Usage
 

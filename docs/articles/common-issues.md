@@ -1538,13 +1538,13 @@ debug a join that went wrong last Tuesday:
 
 log_file <- tempfile(fileext = ".log")
 set_log_file(log_file)
-#> ℹ Automatic logging enabled: C:\Users\GILLES~1\AppData\Local\Temp\RtmpUrczBT\file20d1c56441666.log
+#> ℹ Automatic logging enabled: C:\Users\GILLES~1\AppData\Local\Temp\RtmpwXINqm\file15f045090147e.log
 audited <- left_join_spy(shipments_repaired, invoices,
                          by = "order_ref", .quiet = TRUE)
 set_log_file(NULL)
 #> ℹ Automatic logging disabled
 readLines(log_file)[2:8]
-#> [1] "Logged: 2026-12-24 21:30:32"                                 
+#> [1] "Logged: 2026-12-25 01:21:57"                                 
 #> [2] "------------------------------------------------------------"
 #> [3] "Join Key: order_ref"                                         
 #> [4] ""                                                            

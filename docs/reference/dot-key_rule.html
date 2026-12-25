@@ -94,8 +94,9 @@ column unmatchable, as <code>na_matches = "never"</code> does in 'dplyr'.</p></d
     <p>A list with elements <code>na_matches</code>, <code>unmatchable</code> (<code>NULL</code>, or a
 function flagging the values of a key column that never match), <code>drop</code>
 (whether rows with unmatchable keys are removed from the result instead
-of being kept as unmatched rows) and <code>as_text</code> (whether key values are
-compared through their character form).</p>
+of being kept as unmatched rows) and <code>comparable</code> (<code>NULL</code>, or a function
+of the left and right key column returning a list <code>x</code>, <code>y</code> with the values
+the join compares).</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

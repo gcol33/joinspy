@@ -22,6 +22,9 @@
 <url><loc>https://gillescolling.com/joinspy/reference/dot-addin_ui.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-analyze_match.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-analyze_multicolumn_keys.html</loc></url>
+<url><loc>https://gillescolling.com/joinspy/reference/dot-as_common_type.html</loc></url>
+<url><loc>https://gillescolling.com/joinspy/reference/dot-as_pasted.html</loc></url>
+<url><loc>https://gillescolling.com/joinspy/reference/dot-as_stored.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-check_cols.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-classify_cardinality.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-detect_backend.html</loc></url>
@@ -36,6 +39,7 @@
 <url><loc>https://gillescolling.com/joinspy/reference/dot-encoding_issues.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-format_by.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-format_bytes.html</loc></url>
+<url><loc>https://gillescolling.com/joinspy/reference/dot-is_readable.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-joint_ids.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-join_key_rule.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-join_report.html</loc></url>
@@ -56,6 +60,7 @@
 <url><loc>https://gillescolling.com/joinspy/reference/dot-report_to_text.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-resolve_backend.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-resolve_by.html</loc></url>
+<url><loc>https://gillescolling.com/joinspy/reference/dot-split_sides.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-summarize_keys.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-to_json.html</loc></url>
 <url><loc>https://gillescolling.com/joinspy/reference/dot-validate_df.html</loc></url>
